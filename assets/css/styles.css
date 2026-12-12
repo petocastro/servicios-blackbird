@@ -183,6 +183,37 @@ body[data-theme="dark"] .image-placeholder svg { color: #C9A227; }
 .legal { display: flex; justify-content: space-between; gap: 20px; padding-top: 17px; border-top: 1px solid rgb(255 255 255 / 16%); color: #aeb9c1; font-size: .78rem; }
 .legal p { margin: 0; }
 
+.clientes-marquee {
+  --bg-card: var(--white);
+  --text-muted: var(--muted);
+  overflow: hidden;
+  width: 100%;
+  background: var(--bg-card);
+  padding: 2rem 0;
+}
+body[data-theme="dark"] .clientes-marquee {
+  --bg-card: #1B2433;
+  --text-muted: #B8C2CC;
+}
+.clientes-track {
+  display: flex;
+  gap: 3rem;
+  width: max-content;
+  animation: scrollInfinito 30s linear infinite;
+}
+.cliente-logo {
+  font-weight: bold;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+}
+.cliente-logo:hover { opacity: 1; }
+@keyframes scrollInfinito {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
 body[data-theme="dark"] {
   color-scheme: dark;
   color: #E0E1DD;
@@ -341,4 +372,7 @@ body[data-theme="dark"] .chat-form input {
 }
 @media (max-width: 380px) {
   .nav-brand-name { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clientes-track { animation: none; }
 }
