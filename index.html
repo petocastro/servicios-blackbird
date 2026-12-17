@@ -13,6 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cpath%20fill='%230D1B2A'%20stroke='%23C9A227'%20stroke-width='3'%20d='M32%204%2054%2012v17c0%2014-9%2024-22%2031C19%2053%2010%2043%2010%2029V12z'/%3E%3Cpath%20d='m22%2032%207%207%2014-15'%20fill='none'%20stroke='%23C9A227'%20stroke-width='4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
   <title>BlackBird | Protección profesional en Santa Cruz</title>
   <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/supabase-config.js"></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -51,6 +52,13 @@
           <p>Soluciones de seguridad confiables, diseñadas para cuidar lo que más importa. Un equipo preparado, atento y presente cuando lo necesitas.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#contacto">Solicitar cotización</a>
+            <a class="button button-whatsapp button-whatsapp-outline" href="https://wa.me/59178458561?text=Hola,%20quiero%20una%20cotización%20de%20servicios%20de%20seguridad" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.1-4.6a8.5 8.5 0 1 1 16.4-3.9Z"/>
+                <path d="M8.3 7.8c-.4 0-.8.4-.9.8-.2.5-.2 1.2.1 1.9.5 1.4 1.8 3 3.2 4 1.4 1 2.8 1.5 3.6 1.4.7-.1 1.3-.6 1.5-1.1.1-.3.1-.6-.2-.7l-1.7-.8c-.2-.1-.4 0-.6.2l-.6.7c-.2.2-.4.2-.7.1-.7-.3-1.5-.9-2.1-1.6-.2-.3-.2-.5 0-.7l.5-.6c.2-.2.2-.4.1-.6l-.7-1.7c-.1-.3-.4-.4-.7-.4Z"/>
+              </svg>
+              Cotizar por WhatsApp
+            </a>
             <a class="button button-secondary" href="#servicios">Conocer servicios</a>
           </div>
           <div class="hero-proof" aria-label="Características del servicio">
@@ -68,35 +76,7 @@
           <h2 id="services-title">Nuestros servicios</h2>
           <p>Protección a la medida de tus espacios, operaciones y necesidades.</p>
         </div>
-        <div class="service-filters" role="group" aria-label="Filtrar servicios">
-          <button class="service-filter" type="button" data-filter="todos" aria-pressed="true">Todos</button>
-          <button class="service-filter" type="button" data-filter="empresas" aria-pressed="false">Empresas</button>
-          <button class="service-filter" type="button" data-filter="residencias" aria-pressed="false">Residencias</button>
-          <button class="service-filter" type="button" data-filter="eventos" aria-pressed="false">Eventos</button>
-          <button class="service-filter" type="button" data-filter="monitoreo" aria-pressed="false">Monitoreo</button>
-        </div>
-        <div class="services-grid">
-          <article class="service-card" data-categoria="empresas">
-            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 4.5-2.8 7.7-7 10-4.2-2.3-7-5.5-7-10V6l7-3Z"/><path d="M9 12h6M12 9v6"/></svg></span>
-            <h3>Vigilancia empresarial</h3>
-            <p>Guardias preparados para proteger instalaciones, personal y activos durante cada turno.</p>
-          </article>
-          <article class="service-card" data-categoria="residencias">
-            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></span>
-            <h3>Seguridad residencial</h3>
-            <p>Presencia preventiva y control de accesos para la tranquilidad de tu hogar y comunidad.</p>
-          </article>
-          <article class="service-card" data-categoria="eventos">
-            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h12l6-4v16l-6-4H3z"/><path d="M7 16l2 5h4l-2-5"/></svg></span>
-            <h3>Eventos y escolta</h3>
-            <p>Planificación y acompañamiento profesional para eventos, traslados y ocasiones especiales.</p>
-          </article>
-          <article class="service-card" data-categoria="monitoreo">
-            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8m-4-4v4M7 9h4m-4 4h2m5-4 1 1 2-2"/></svg></span>
-            <h3>Monitoreo y alarmas</h3>
-            <p>Herramientas de monitoreo y alertas para detectar incidentes y responder oportunamente.</p>
-          </article>
-        </div>
+        <div id="servicios-grid" class="services-grid" aria-live="polite"></div>
       </div>
     </section>
 
@@ -154,49 +134,35 @@
             <div class="contact-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 7 8 6 8-6"/></svg><span>info@serviciosblackbird.com.bo</span></div>
           </div>
         </div>
-        <form class="contact-form" id="quote-form" novalidate>
-          <div class="form-grid">
-            <div class="field">
-              <label for="name">Nombre completo <span aria-hidden="true">*</span></label>
-              <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
-              <span class="field-error" id="name-error"></span>
-            </div>
-            <div class="field">
-              <label for="company">Empresa</label>
-              <input id="company" name="company" type="text" autocomplete="organization" aria-describedby="company-error">
-              <span class="field-error" id="company-error"></span>
-            </div>
-            <div class="field">
-              <label for="phone">Teléfono <span aria-hidden="true">*</span></label>
-              <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-error">
-              <span class="field-error" id="phone-error"></span>
-            </div>
-            <div class="field">
-              <label for="email">Correo electrónico <span aria-hidden="true">*</span></label>
-              <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
-              <span class="field-error" id="email-error"></span>
-            </div>
-            <div class="field field-full">
-              <label for="service">Tipo de servicio <span aria-hidden="true">*</span></label>
-              <select id="service" name="service" required aria-describedby="service-error">
-                <option value="">Selecciona un servicio</option>
-                <option>Vigilancia empresarial</option>
-                <option>Seguridad residencial</option>
-                <option>Eventos y escolta</option>
-                <option>Monitoreo y alarmas</option>
-                <option>Otro / asesoría</option>
-              </select>
-              <span class="field-error" id="service-error"></span>
-            </div>
-            <div class="field field-full">
-              <label for="message">Mensaje <span aria-hidden="true">*</span></label>
-              <textarea id="message" name="message" required aria-describedby="message-error"></textarea>
-              <span class="field-error" id="message-error"></span>
-            </div>
+        <div class="contacto-inmediato">
+          <h2>Hablemos ahora</h2>
+          <p>Elige el canal que prefieras. Respondemos de inmediato.</p>
+          <div class="contacto-grid">
+            <a href="https://wa.me/59178458561?text=Hola,%20quiero%20una%20cotización" target="_blank" rel="noopener" class="contacto-card whatsapp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.1-4.6a8.5 8.5 0 1 1 16.4-3.9Z"/>
+                <path d="M8.3 7.8c-.4 0-.8.4-.9.8-.2.5-.2 1.2.1 1.9.5 1.4 1.8 3 3.2 4 1.4 1 2.8 1.5 3.6 1.4.7-.1 1.3-.6 1.5-1.1.1-.3.1-.6-.2-.7l-1.7-.8c-.2-.1-.4 0-.6.2l-.6.7c-.2.2-.4.2-.7.1-.7-.3-1.5-.9-2.1-1.6-.2-.3-.2-.5 0-.7l.5-.6c.2-.2.2-.4.1-.6l-.7-1.7c-.1-.3-.4-.4-.7-.4Z"/>
+              </svg>
+              <h3>WhatsApp</h3>
+              <p>Respuesta en minutos</p>
+            </a>
+            <a href="tel:+59178458561" class="contacto-card telefono">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 4h4l2 5-3 2a15 15 0 0 0 5 5l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 6c0-1 1-2 2-2Z"/>
+              </svg>
+              <h3>Llamada telefónica</h3>
+              <p>+591 3 331 5550 / 78458561</p>
+            </a>
+            <button type="button" class="contacto-card chat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z"/>
+                <path d="M8 11h.01M12 11h.01M16 11h.01"/>
+              </svg>
+              <h3>Asistente virtual</h3>
+              <p>Pregunta lo que quieras</p>
+            </button>
           </div>
-          <button class="button button-primary form-submit" type="submit">Solicitar cotización</button>
-          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-        </form>
+        </div>
       </div>
     </section>
     <section class="section" aria-labelledby="clientes-title">
@@ -235,7 +201,7 @@
         </div>
         <div>
           <h2>Contacto</h2>
-          <p>Av. Santos Dumont, 3er. Anillo Externo, Barrio La Morita Calle Gumercindo Coronado No. 3045 - Santa Cruz de la Sierra</p>
+          <p>Av. Santos Dumont, 3er. Anillo Externo, Barrio La Morita Calle Gumercindo Coronado No. 3045 <br> Santa Cruz de la Sierra</p>
           <p>+591 3 331550 – 78458561</p>
           <p>info@serviciosblackbird.com.bo</p>
         </div>
@@ -248,12 +214,13 @@
         <p>© <span id="current-year"></span> BlackBird. Todos los derechos reservados.</p>
         <p>Santa Cruz, Bolivia</p>
         <p><a href="pages/privacidad.html">Política de Privacidad</a></p>
+        <p class="developer-credit">Desarrollado por CC3</p>
       </div>
     </div>
   </footer>
 
   <div class="chat-widget">
-    <button class="chat-launcher" id="chat-launcher" type="button" aria-label="Abrir asistente de BlackBird" aria-controls="chat-panel" aria-expanded="false">
+    <button class="chat-launcher" id="chat-launcher" type="button" aria-label="Abrir chat con Kira" aria-controls="chat-panel" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z"/>
         <path d="M8 11h.01M12 11h.01M16 11h.01"/>
@@ -261,11 +228,11 @@
     </button>
     <section class="chat-panel" id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
       <header class="chat-header">
-        <h2 id="chat-title">Asistente BlackBird</h2>
+        <h2 id="chat-title">Kira | Asistente BlackBird</h2>
         <button class="chat-close" id="chat-close" type="button" aria-label="Cerrar chat">×</button>
       </header>
       <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
-        <div class="chat-message chat-message-assistant">Hola, soy el asistente de BlackBird. ¿En qué puedo ayudarte? Puedes preguntarme por servicios, cobertura o precios.</div>
+        <div class="chat-message chat-message-assistant">Hola, soy Kira, la asistente de BlackBird. ¿En qué puedo ayudarte?</div>
       </div>
       <form class="chat-form" id="chat-form">
         <input id="chat-input" name="message" type="text" aria-label="Escribe tu mensaje" autocomplete="off">
@@ -273,7 +240,6 @@
       </form>
     </section>
   </div>
-
   <script src="assets/js/app.js"></script>
 </body>
 </html>

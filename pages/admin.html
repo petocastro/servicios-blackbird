@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0D1B2A">
+  <title>Panel de Administración - BlackBird</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-config.js"></script>
+</head>
+<body class="admin-page">
+  <main class="admin-container">
+    <h1>Panel de Administración - BlackBird</h1>
+    <form id="login-form">
+      <div class="admin-field">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" autocomplete="username" required>
+      </div>
+      <div class="admin-field">
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+      </div>
+      <button id="btn-login" type="submit">Iniciar sesión</button>
+      <p id="login-error" role="alert" hidden></p>
+    </form>
+  </main>
+  <script src="../assets/js/admin.js"></script>
+</body>
+</html>

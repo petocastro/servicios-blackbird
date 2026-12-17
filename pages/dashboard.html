@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0D1B2A">
+  <title>Dashboard | BlackBird</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-config.js"></script>
+</head>
+<body class="dashboard-page">
+  <script>
+    (async () => {
+      try {
+        const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const { data, error } = await client.auth.getUser();
+        if (error || !data.user) {
+          window.location.replace("admin.html");
+          return;
+        }
+        document.documentElement.classList.add("auth-ready");
+        document.dispatchEvent(new Event("admin-auth-ready"));
+      } catch (error) {
+        console.error("No se pudo verificar la sesión de administración.", error);
+        window.location.replace("admin.html");
+      }
+    })();
+  </script>
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <a class="dashboard-brand" href="../index.html">BLACK BIRD</a>
+      <nav class="dashboard-nav" aria-label="Administración">
+        <a href="#servicios" aria-current="page">Servicios</a>
+        <a href="#clientes">Clientes</a>
+        <a href="#noticias">Noticias</a>
+      </nav>
+      <button id="btn-logout" class="dashboard-logout" type="button">Cerrar Sesión</button>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="dashboard-header">
+        <h1>Panel de control</h1>
+      </header>
+      <div id="contenido-dinamico"></div>
+      <section id="servicios" class="dashboard-panel" aria-labelledby="servicios-title">
+        <h2 id="servicios-title">Servicios</h2>
+        <button id="btn-nuevo-servicio" class="button button-primary" type="button">+ Nuevo Servicio</button>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Título</th><th>Desc. Corta</th><th>Imagen</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="tabla-servicios-body"></tbody>
+          </table>
+        </div>
+        <div id="contenedor-form-servicio" style="display: none;">
+          <form id="form-nuevo-servicio" class="dashboard-form">
+            <input type="hidden" id="serv-id" value="">
+            <label for="serv-titulo">Título</label>
+            <input type="text" id="serv-titulo" name="titulo" placeholder="Título (ej. Vigilancia)" required>
+            <label for="serv-desc-corta">Descripción corta</label>
+            <input type="text" id="serv-desc-corta" name="descripcion_corta" placeholder="Descripción corta" required>
+            <label for="serv-desc-larga">Descripción larga</label>
+            <textarea id="serv-desc-larga" name="descripcion_larga" placeholder="Descripción larga"></textarea>
+            <label for="serv-imagen-file">Imagen del servicio (opcional)</label>
+            <input type="file" id="serv-imagen-file" accept="image/png, image/jpeg, image/jpg, image/webp">
+            <small style="display:block; margin-bottom: 10px; color: gray;">Formatos permitidos: JPG, PNG, WEBP. Máx 2MB.</small>
+            <input type="hidden" id="serv-imagen-url-actual" value="">
+            <div class="service-form-actions">
+              <button class="button button-primary" type="submit">Guardar Servicio</button>
+              <button id="btn-cancelar-servicio" class="button btn-cancel" type="button">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="../assets/js/admin.js"></script>
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

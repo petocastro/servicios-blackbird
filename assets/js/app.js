@@ -1,16 +1,9 @@
+const CHAT_PROXY_URL = "https://blackbird-chat-proxy.peto-castro.workers.dev/";
+
 (() => {
   const header = document.querySelector("#site-header");
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector("#main-nav");
-  const form = document.querySelector("#quote-form");
-  const status = document.querySelector("#form-status");
-  const fields = form ? Array.from(form.querySelectorAll("input, select, textarea")) : [];
-  const chatLauncher = document.querySelector("#chat-launcher");
-  const chatPanel = document.querySelector("#chat-panel");
-  const chatClose = document.querySelector("#chat-close");
-  const chatMessages = document.querySelector("#chat-messages");
-  const chatForm = document.querySelector("#chat-form");
-  const chatInput = document.querySelector("#chat-input");
   const themeToggle = document.querySelector("#theme-toggle");
   const savedTheme = localStorage.getItem("blackbird-theme");
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -27,92 +20,116 @@
     applyTheme(nextTheme);
   });
 
-  const closeChat = () => {
-    if (chatPanel.hidden) return;
-    chatPanel.hidden = true;
-    chatLauncher.setAttribute("aria-expanded", "false");
-    chatLauncher.focus();
-  };
-  const openChat = () => {
-    chatPanel.hidden = false;
-    chatLauncher.setAttribute("aria-expanded", "true");
-    chatInput.focus();
-  };
-  const addChatMessage = (text, sender) => {
-    const message = document.createElement("div");
-    message.className = `chat-message chat-message-${sender}`;
-    message.textContent = text;
-    chatMessages.append(message);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-  };
+  const chatLauncher = document.querySelector("#chat-launcher");
+  const chatPanel = document.querySelector("#chat-panel");
+  const chatClose = document.querySelector("#chat-close");
+  const chatMessages = document.querySelector("#chat-messages");
+  const chatForm = document.querySelector("#chat-form");
+  const chatInput = document.querySelector("#chat-input");
 
-  chatLauncher.addEventListener("click", () => {
-    if (chatPanel.hidden) openChat();
-    else closeChat();
-  });
-  chatClose.addEventListener("click", closeChat);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeChat();
-  });
-  document.addEventListener("click", (event) => {
-    if (!chatPanel.hidden && !chatPanel.contains(event.target) && !chatLauncher.contains(event.target)) {
-      closeChat();
-      window.setTimeout(() => chatLauncher.focus(), 0);
+  const enviarMensajeAlChat = async (mensaje) => {
+    try {
+      const response = await fetch(CHAT_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: mensaje })
+      });
+      if (!response.ok) {
+        throw new Error(`El proxy respondió con HTTP ${response.status}.`);
+      }
+
+      const data = await response.json();
+      if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+        throw new Error("La respuesta del proxy no contiene un mensaje válido.");
+      }
+      return data.reply;
+    } catch (error) {
+      console.error("No se pudo enviar el mensaje al asistente.", error);
+      return "No pude procesar tu mensaje. Intenta de nuevo o contáctanos por WhatsApp al +591 78458561.";
     }
-  });
+  };
 
-  chatForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const text = chatInput.value.trim();
-    if (!text) return;
+  if (chatLauncher && chatPanel && chatClose && chatMessages && chatForm && chatInput) {
+    const addChatMessage = (text, sender) => {
+      const message = document.createElement("div");
+      message.className = `chat-message chat-message-${sender}`;
+      message.textContent = text;
+      chatMessages.append(message);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
 
-    addChatMessage(text, "user");
-    chatInput.value = "";
-    const normalized = text.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    let response = "No tengo esa información, pero puedo ayudarte con: servicios, precios, cobertura, certificaciones, tiempos de respuesta o proceso de contratación. También puedes usar el formulario de contacto para hablar con un asesor.";
-    if (/emergencia|urgente|ahora/.test(normalized)) {
-      response = "Si es una emergencia, llama inmediatamente al +591 78458561 (línea 24/7). Este chat no atiende emergencias en tiempo real.";
-    } else if (/gracias/.test(normalized)) {
-      response = "De nada. ¿Hay algo más en lo que pueda ayudarte?";
-    } else if (/adios|chao|hasta luego/.test(normalized)) {
-      response = "Gracias por contactar a BlackBird. Que tengas un buen día.";
-    } else if (/\b(hola|buenas|buenos dias|buenas tardes|buenas noches)\b/.test(normalized)) {
-      response = "¡Hola! Decime, ¿en qué te puedo ayudar?";
-    } else if (/tiempo|tardan|demora/.test(normalized)) {
-      response = "Respondemos las solicitudes de cotización en menos de 24 horas hábiles. Para casos urgentes, llámanos al +591 78458561.";
-    } else if (/contratar|contrato|como empiezo/.test(normalized)) {
-      response = "El proceso es simple: 1) solicitas una cotización en el formulario, 2) un asesor te contacta en 24h, 3) hacemos una visita de evaluación, 4) recibes una propuesta a medida. Sin compromiso.";
-    } else if (/confiable|garantia|antecedente/.test(normalized)) {
-      response = "Todo nuestro personal pasa por verificación de antecedentes, recibe capacitación continua y cuenta con seguro de responsabilidad civil. Puedes solicitar los certificados en el formulario de contacto.";
-    } else if (/cancelar|cancelacion/.test(normalized)) {
-      response = "Puedes cancelar el servicio avisando con 30 días de anticipación, sin penalización. Escríbenos a contacto@blackbird.com.bo para gestionarlo.";
-    } else if (/rural|campo|provincia/.test(normalized)) {
-      response = "Cubrimos principalmente el área urbana de Santa Cruz de la Sierra. Para zonas rurales o provincias, evaluamos cada caso según distancia y tipo de servicio. Consúltanos por el formulario.";
-    } else if (/servicio/.test(normalized)) {
-      response = "Ofrecemos vigilancia empresarial, seguridad residencial, eventos y escolta, y monitoreo con alarmas. ¿Cuál te interesa?";
-    } else if (/precio|costo|cuanto/.test(normalized)) {
-      response = "Los precios dependen del servicio y la cobertura. Solicita una cotización en el formulario de contacto y te respondemos en menos de 24 horas.";
-    } else if (/cobertura|donde|zona/.test(normalized)) {
-      response = "Cubrimos Santa Cruz de la Sierra y alrededores. Para otras regiones, contáctanos.";
-    } else if (/certificacion|certificado/.test(normalized)) {
-      response = "Nuestro personal está certificado y contamos con seguros de responsabilidad civil. Podemos enviarte los detalles por correo.";
+    const openChat = () => {
+      chatPanel.hidden = false;
+      chatLauncher.setAttribute("aria-expanded", "true");
+      chatInput.focus();
+    };
+
+    const closeChat = () => {
+      if (chatPanel.hidden) return;
+      chatPanel.hidden = true;
+      chatLauncher.setAttribute("aria-expanded", "false");
+      chatLauncher.focus();
+    };
+
+    chatLauncher.addEventListener("click", () => {
+      if (chatPanel.hidden) openChat();
+      else closeChat();
+    });
+    chatClose.addEventListener("click", closeChat);
+
+    const contactChatButton = document.querySelector(".contacto-card.chat");
+    if (contactChatButton) {
+      contactChatButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (chatPanel.hidden) openChat();
+      });
     }
 
-    const typing = document.createElement("div");
-    typing.className = "chat-typing";
-    typing.setAttribute("role", "status");
-    typing.setAttribute("aria-label", "Escribiendo");
-    for (let index = 0; index < 3; index += 1) {
-      typing.append(document.createElement("span"));
-    }
-    chatMessages.append(typing);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-    window.setTimeout(() => {
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeChat();
+    });
+    document.addEventListener("click", (event) => {
+      if (!chatPanel.hidden && !chatPanel.contains(event.target) && !chatLauncher.contains(event.target)) {
+        closeChat();
+      }
+    });
+
+    chatForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const mensaje = chatInput.value.trim();
+      if (!mensaje) return;
+
+      addChatMessage(mensaje, "user");
+      chatInput.value = "";
+      chatInput.disabled = true;
+      const submitButton = chatForm.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+
+      const typing = document.createElement("div");
+      typing.className = "chat-typing";
+      typing.setAttribute("role", "status");
+      typing.setAttribute("aria-label", "Escribiendo");
+      const label = document.createElement("span");
+      label.className = "chat-typing-label";
+      label.textContent = "Escribiendo";
+      typing.append(label);
+      for (let index = 0; index < 3; index += 1) {
+        const dot = document.createElement("span");
+        dot.className = "chat-typing-dot";
+        dot.setAttribute("aria-hidden", "true");
+        typing.append(dot);
+      }
+      chatMessages.append(typing);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      const reply = await enviarMensajeAlChat(mensaje);
       typing.remove();
-      addChatMessage(response, "assistant");
-    }, 600);
-  });
-
+      addChatMessage(reply, "assistant");
+      chatInput.disabled = false;
+      if (submitButton) submitButton.disabled = false;
+      chatInput.focus();
+    });
+  }
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if ("IntersectionObserver" in window && !reducedMotion) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -128,38 +145,6 @@
       revealObserver.observe(section);
     });
   }
-
-  const filterButtons = Array.from(document.querySelectorAll(".service-filter"));
-  const serviceCards = Array.from(document.querySelectorAll(".service-card"));
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const category = button.dataset.filter;
-      filterButtons.forEach((filterButton) => {
-        filterButton.setAttribute("aria-pressed", String(filterButton === button));
-      });
-      serviceCards.forEach((card) => {
-        const matches = category === "todos" || card.dataset.categoria === category;
-        card.setAttribute("aria-hidden", String(!matches));
-        if (matches) {
-          if (card.hidden) {
-            card.hidden = false;
-            card.getBoundingClientRect();
-          }
-          card.classList.remove("is-filtering-out");
-        } else if (!card.hidden) {
-          card.classList.add("is-filtering-out");
-          const finishFilterTransition = (event) => {
-            if (event.target !== card || event.propertyName !== "opacity") return;
-            card.removeEventListener("transitionend", finishFilterTransition);
-            card.removeEventListener("transitioncancel", finishFilterTransition);
-            if (card.classList.contains("is-filtering-out")) card.hidden = true;
-          };
-          card.addEventListener("transitionend", finishFilterTransition);
-          card.addEventListener("transitioncancel", finishFilterTransition);
-        }
-      });
-    });
-  });
 
   const updateHeader = () => header.classList.toggle("scrolled", window.scrollY > 24);
   updateHeader();
@@ -182,47 +167,130 @@
     }
   });
 
-  const errorFor = (field) => document.querySelector(`#${field.id}-error`);
-  const validate = (field) => {
-    const value = field.value.trim();
-    let error = "";
-    if (field.required && !value) {
-      error = "Este campo es obligatorio.";
-    } else if (field.id === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      error = "Ingresa un correo electrónico válido.";
-    } else if (field.id === "phone" && value && value.replace(/\D/g, "").length < 7) {
-      error = "El teléfono debe tener al menos 7 dígitos.";
+  const consultarSupabase = async (query) => {
+    if (typeof SUPABASE_URL === "undefined" || !SUPABASE_URL.trim()
+      || typeof SUPABASE_KEY === "undefined" || !SUPABASE_KEY.trim()) {
+      throw new Error("Completa SUPABASE_URL y SUPABASE_KEY en assets/js/supabase-config.js.");
     }
-    field.setAttribute("aria-invalid", String(Boolean(error)));
-    errorFor(field).textContent = error;
-    return !error;
+
+    const response = await fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${query}`, {
+      headers: {
+        apikey: SUPABASE_KEY
+      }
+    });
+    if (!response.ok) throw new Error(`Supabase respondió con HTTP ${response.status}.`);
+    return response.json();
   };
 
-  fields.forEach((field) => {
-    field.addEventListener("input", () => {
-      validate(field);
-      status.textContent = "";
-    });
-    field.addEventListener("change", () => validate(field));
-  });
+  const safeImageUrl = (value) => {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const url = new URL(value.trim());
+      return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+    } catch {
+      return "";
+    }
+  };
 
-  // TODO: conectar a backend real para envío de datos.
-  if (form) {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const invalidFields = fields.filter((field) => !validate(field));
-      if (invalidFields.length) {
-        status.textContent = "Revisa los campos señalados antes de enviar.";
-        invalidFields[0].focus();
+  const cargarServicios = async () => {
+    const grid = document.querySelector("#servicios-grid");
+    if (!grid) return;
+
+    grid.style.display = "grid";
+    grid.textContent = "Cargando servicios...";
+    try {
+      const servicios = await consultarSupabase(
+        "servicios?select=*&activo=eq.true&order=id.asc"
+      );
+      if (!Array.isArray(servicios)) throw new Error("La respuesta de servicios no es válida.");
+      grid.replaceChildren();
+      if (!servicios.length) {
+        grid.textContent = "No hay servicios disponibles en este momento.";
         return;
       }
-      status.textContent = "Gracias, te contactaremos en menos de 24 horas";
-      fields.forEach((field) => {
-        field.setAttribute("aria-invalid", "false");
-        errorFor(field).textContent = "";
+
+      const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[character]));
+
+      servicios.forEach((servicio) => {
+        const titulo = servicio.titulo ?? servicio.nombre;
+        if (servicio.id == null || !titulo) {
+          throw new Error("Un servicio no contiene el identificador o el título requerido.");
+        }
+
+        const descripcion = servicio.descripcion_corta ?? "";
+        const imageUrl = safeImageUrl(servicio.imagen_url);
+        const imageMarkup = imageUrl
+          ? `<img class="service-card-img" src="${escapeHTML(imageUrl)}" alt="${escapeHTML(titulo)}" loading="lazy">`
+          : "";
+        grid.insertAdjacentHTML("beforeend", `
+          <article class="service-card">
+            ${imageMarkup}
+            <div class="service-card-content">
+              <h3>${escapeHTML(titulo)}</h3>
+              <p>${escapeHTML(descripcion)}</p>
+              <a href="pages/servicio.html?id=${escapeHTML(encodeURIComponent(String(servicio.id)))}" class="service-card-link">Ver más →</a>
+            </div>
+          </article>`);
       });
-    });
-  }
+    } catch (error) {
+      console.error("No se pudieron cargar los servicios de Supabase.", error);
+      grid.textContent = error.message || "No se pudieron cargar los servicios.";
+    }
+  };
+
+  const cargarDetalleServicio = async () => {
+    const detail = document.querySelector("#servicio-detalle");
+    if (!detail) return;
+
+    const title = detail.querySelector("#servicio-titulo");
+    const description = detail.querySelector("#servicio-descripcion");
+    const image = detail.querySelector("#servicio-imagen");
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!id) {
+      title.textContent = "Servicio no encontrado";
+      description.textContent = "No se indicó un servicio válido.";
+      return;
+    }
+
+    try {
+      const servicios = await consultarSupabase(
+        `servicios?select=*&id=eq.${encodeURIComponent(id)}&activo=eq.true&limit=1`
+      );
+      const servicio = servicios[0];
+      if (!servicio) throw new Error("El servicio no existe o no está disponible.");
+
+      const titulo = servicio.titulo ?? servicio.nombre;
+      if (!titulo) throw new Error("El servicio no contiene un título.");
+      title.textContent = String(titulo);
+      description.textContent = String(
+        servicio.descripcion_larga ?? servicio.descripcion ?? servicio.descripcion_corta ?? ""
+      );
+      const imageUrl = safeImageUrl(servicio.imagen_url);
+      if (imageUrl) {
+        image.src = imageUrl;
+        image.alt = `Imagen de ${titulo}`;
+        image.hidden = false;
+      } else {
+        image.hidden = true;
+        image.removeAttribute("src");
+        image.alt = "";
+      }
+      document.title = `${titulo} | BlackBird`;
+    } catch (error) {
+      console.error("No se pudo cargar el detalle del servicio.", error);
+      title.textContent = "Servicio no disponible";
+      description.textContent = error.message || "No se pudo cargar este servicio.";
+      image.hidden = true;
+    }
+  };
 
   document.querySelector("#current-year").textContent = new Date().getFullYear();
+  cargarServicios();
+  cargarDetalleServicio();
 })();
