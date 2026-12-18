@@ -386,6 +386,65 @@ const chatHistory = [];
     }
   };
 
+  const cargarResenas = async () => {
+    const section = document.querySelector("#resenas");
+    const grid = document.querySelector("#resenas-grid");
+    if (!section || !grid) return;
+
+    try {
+      const resenas = await consultarSupabase(
+        "resenas?select=*&activo=eq.true&order=destacado.desc,orden.asc"
+      );
+      if (!Array.isArray(resenas)) {
+        throw new Error("La respuesta de reseñas no es válida.");
+      }
+
+      grid.replaceChildren();
+      if (!resenas.length) {
+        section.hidden = true;
+        return;
+      }
+
+      resenas.slice(0, 6).forEach((resena) => {
+        const card = document.createElement("article");
+        card.className = "resena-card";
+
+        const rating = Number(resena.calificacion);
+        const safeRating = Number.isFinite(rating)
+          ? Math.min(5, Math.max(0, Math.round(rating)))
+          : 0;
+        const stars = document.createElement("div");
+        stars.className = "resena-estrellas";
+        stars.setAttribute("role", "img");
+        stars.setAttribute("aria-label", `${safeRating} de 5 estrellas`);
+        stars.textContent = "★".repeat(safeRating) + "☆".repeat(5 - safeRating);
+
+        const content = document.createElement("p");
+        content.className = "resena-contenido";
+        content.textContent = `"${String(resena.contenido ?? "")}"`;
+
+        const author = document.createElement("footer");
+        author.className = "resena-autor";
+        const authorName = document.createElement("strong");
+        authorName.textContent = String(resena.autor ?? "");
+        const authorDetails = document.createElement("span");
+        authorDetails.textContent = [resena.cargo, resena.empresa]
+          .filter((value) => typeof value === "string" && value.trim())
+          .join(", ");
+
+        author.append(authorName, authorDetails);
+        card.append(stars, content, author);
+        grid.append(card);
+      });
+
+      section.hidden = false;
+    } catch (error) {
+      console.error("No se pudieron cargar las reseñas de Supabase.", error);
+      grid.replaceChildren();
+      section.hidden = true;
+    }
+  };
+
   const socialIcons = {
     instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg>',
     facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4Z"/></svg>',
@@ -457,5 +516,6 @@ const chatHistory = [];
   cargarServicios();
   cargarDetalleServicio();
   cargarClientes();
+  cargarResenas();
   cargarRedesSociales();
 })();

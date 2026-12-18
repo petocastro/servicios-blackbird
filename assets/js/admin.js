@@ -43,6 +43,20 @@ const socialActiveInput = document.querySelector("#red-activo");
 const newSocialButton = document.querySelector("#btn-nueva-red");
 const cancelSocialButton = document.querySelector("#btn-cancelar-red");
 
+const resenasTableBody = document.querySelector("#tabla-resenas-body");
+const resenaForm = document.querySelector("#form-resena");
+const resenaFormContainer = document.querySelector("#contenedor-form-resena");
+const resenaIdInput = document.querySelector("#resena-id");
+const resenaAutorInput = document.querySelector("#resena-autor");
+const resenaCargoInput = document.querySelector("#resena-cargo");
+const resenaEmpresaInput = document.querySelector("#resena-empresa");
+const resenaContenidoInput = document.querySelector("#resena-contenido");
+const resenaCalificacionInput = document.querySelector("#resena-calificacion");
+const resenaDestacadoInput = document.querySelector("#resena-destacado");
+const resenaActivoInput = document.querySelector("#resena-activo");
+const newResenaButton = document.querySelector("#btn-nueva-resena");
+const cancelResenaButton = document.querySelector("#btn-cancelar-resena");
+
 const logoutButton = document.querySelector("#btn-logout");
 
 // ==========================================================
@@ -847,6 +861,228 @@ if (socialTableBody) {
 }
 
 // ==========================================================
+// RESEÑAS
+// ==========================================================
+const setResenaFormVisible = (visible) => {
+  if (resenaFormContainer) resenaFormContainer.style.display = visible ? "block" : "none";
+};
+
+const resetResenaForm = () => {
+  if (!resenaForm) return;
+  resenaForm.reset();
+  resenaIdInput.value = "";
+  resenaActivoInput.value = "";
+  resenaCalificacionInput.value = "5";
+  const submitButton = resenaForm.querySelector('button[type="submit"]');
+  if (submitButton) submitButton.textContent = "Guardar";
+};
+
+const cargarTablaResenas = async () => {
+  if (!resenasTableBody) return;
+
+  const showMessage = (message) => {
+    resenasTableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.textContent = message;
+    row.append(cell);
+    resenasTableBody.append(row);
+  };
+
+  showMessage("Cargando reseñas...");
+  try {
+    const { data, error } = await supabaseClient
+      .from("resenas")
+      .select("id, autor, calificacion, activo, orden, creado_en")
+      .order("orden", { ascending: true })
+      .order("creado_en", { ascending: false });
+    if (error) throw error;
+    if (!Array.isArray(data)) throw new Error("La respuesta de reseñas no es válida.");
+
+    resenasTableBody.replaceChildren();
+    if (!data.length) {
+      showMessage("No hay reseñas registradas.");
+      return;
+    }
+
+    data.forEach((resena) => {
+      const row = document.createElement("tr");
+      const authorCell = document.createElement("td");
+      const ratingCell = document.createElement("td");
+      const statusCell = document.createElement("td");
+      const actionsCell = document.createElement("td");
+
+      authorCell.textContent = resena.autor ?? "";
+
+      const rating = Number(resena.calificacion);
+      const safeRating = Number.isFinite(rating)
+        ? Math.min(5, Math.max(0, Math.round(rating)))
+        : 0;
+      const stars = document.createElement("span");
+      stars.className = "resena-rating-stars";
+      stars.setAttribute("role", "img");
+      stars.setAttribute("aria-label", `${safeRating} de 5 estrellas`);
+      for (let index = 1; index <= 5; index += 1) {
+        const star = document.createElement("span");
+        star.className = index <= safeRating
+          ? "resena-rating-star"
+          : "resena-rating-star is-empty";
+        star.textContent = index <= safeRating ? "★" : "☆";
+        stars.append(star);
+      }
+      ratingCell.append(stars);
+
+      statusCell.textContent = resena.activo ? "Activo" : "Inactivo";
+      statusCell.className = resena.activo ? "status-active" : "status-inactive";
+
+      const editButton = createActionButton("btn-edit", "Editar reseña", "edit");
+      editButton.dataset.id = String(resena.id);
+      const statusButton = createActionButton(
+        "btn-toggle-status",
+        resena.activo ? "Desactivar reseña" : "Activar reseña",
+        resena.activo ? "lock" : "check"
+      );
+      statusButton.dataset.id = String(resena.id);
+      statusButton.dataset.active = String(Boolean(resena.activo));
+
+      actionsCell.className = "admin-table-actions";
+      actionsCell.append(editButton, statusButton);
+      row.append(authorCell, ratingCell, statusCell, actionsCell);
+      resenasTableBody.append(row);
+    });
+  } catch (error) {
+    console.error("No se pudieron cargar las reseñas.", error);
+    showMessage("No se pudieron cargar las reseñas.");
+  }
+};
+
+if (newResenaButton && resenaForm) {
+  newResenaButton.addEventListener("click", () => {
+    resetResenaForm();
+    setResenaFormVisible(true);
+    resenaAutorInput.focus();
+  });
+}
+
+if (cancelResenaButton) {
+  cancelResenaButton.addEventListener("click", () => {
+    resetResenaForm();
+    setResenaFormVisible(false);
+  });
+}
+
+if (resenaForm) {
+  resenaForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submitButton = resenaForm.querySelector('button[type="submit"]');
+    const id = resenaIdInput.value.trim();
+    submitButton.disabled = true;
+
+    try {
+      const autor = resenaAutorInput.value.trim();
+      const contenido = resenaContenidoInput.value.trim();
+      const calificacion = Number(resenaCalificacionInput.value);
+      if (!autor) throw new Error("Ingresa el nombre del autor.");
+      if (!contenido) throw new Error("Ingresa el texto de la reseña.");
+      if (!Number.isInteger(calificacion) || calificacion < 1 || calificacion > 5) {
+        throw new Error("La calificación debe estar entre 1 y 5.");
+      }
+
+      const resena = {
+        autor,
+        cargo: resenaCargoInput.value.trim() || null,
+        empresa: resenaEmpresaInput.value.trim() || null,
+        contenido,
+        calificacion,
+        destacado: resenaDestacadoInput.checked,
+        activo: id ? resenaActivoInput.value === "true" : true,
+      };
+
+      if (id) {
+        const { error } = await supabaseClient
+          .from("resenas")
+          .update(resena)
+          .eq("id", id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabaseClient
+          .from("resenas")
+          .insert([{ ...resena, activo: true }]);
+        if (error) throw error;
+      }
+
+      resetResenaForm();
+      setResenaFormVisible(false);
+      await cargarTablaResenas();
+      mostrarToast(id ? "Reseña actualizada" : "Reseña guardada", "success");
+    } catch (error) {
+      console.error("No se pudo guardar la reseña.", error);
+      mostrarToast(`No se pudo guardar la reseña: ${error.message}`, "error");
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+}
+
+if (resenasTableBody) {
+  resenasTableBody.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-id]");
+    if (!button || !resenasTableBody.contains(button)) return;
+    const id = button.dataset.id;
+
+    if (button.classList.contains("btn-toggle-status")) {
+      const isActive = button.dataset.active === "true";
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient
+          .from("resenas")
+          .update({ activo: !isActive })
+          .eq("id", id);
+        if (error) throw error;
+        await cargarTablaResenas();
+        mostrarToast(`Reseña ${isActive ? "desactivada" : "activada"}`, "success");
+      } catch (error) {
+        console.error("No se pudo cambiar el estado de la reseña.", error);
+        mostrarToast(`No se pudo cambiar el estado: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
+    if (button.classList.contains("btn-edit")) {
+      button.disabled = true;
+      try {
+        const { data, error } = await supabaseClient
+          .from("resenas")
+          .select("id, autor, cargo, empresa, contenido, calificacion, destacado, activo")
+          .eq("id", id)
+          .single();
+        if (error) throw error;
+
+        resenaIdInput.value = String(data.id);
+        resenaAutorInput.value = data.autor ?? "";
+        resenaCargoInput.value = data.cargo ?? "";
+        resenaEmpresaInput.value = data.empresa ?? "";
+        resenaContenidoInput.value = data.contenido ?? "";
+        resenaCalificacionInput.value = String(data.calificacion ?? 5);
+        resenaDestacadoInput.checked = Boolean(data.destacado);
+        resenaActivoInput.value = String(Boolean(data.activo));
+        resenaForm.querySelector('button[type="submit"]').textContent = "Actualizar";
+        setResenaFormVisible(true);
+        resenaAutorInput.focus();
+      } catch (error) {
+        console.error("No se pudo cargar la reseña para editarla.", error);
+        mostrarToast(`No se pudo cargar la reseña: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+  });
+}
+
+// ==========================================================
 // LEADS
 // ==========================================================
 const cargarTablaLeads = async (filtroEstado = "") => {
@@ -1005,6 +1241,7 @@ if (leadStatusFilter) {
     cargarTablaServicios();
     cargarTablaClientes();
     cargarTablaRedes();
+    cargarTablaResenas();
     cargarTablaLeads();
   } catch (error) {
     console.error("No se pudo verificar la sesión.", error);

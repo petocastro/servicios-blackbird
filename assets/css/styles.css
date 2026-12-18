@@ -412,6 +412,43 @@ body[data-theme="dark"] .service-card p,
 body[data-theme="dark"] .about-copy > p { color: #B8C2CC; }
 body[data-theme="dark"] .service-card { border-color: #394556; color: #E0E1DD; background: #1B2433; }
 
+.resenas-section {
+  --bg-card: var(--white);
+  --text: var(--ink);
+  padding: 4rem 0;
+}
+.resenas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.resena-card {
+  padding: 1.5rem;
+  border-left: 4px solid var(--gold);
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+.resena-estrellas {
+  margin-bottom: 0.75rem;
+  color: var(--gold);
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+}
+.resena-contenido {
+  margin-bottom: 1rem;
+  color: var(--text);
+  font-style: italic;
+  line-height: 1.6;
+}
+.resena-autor { display: flex; flex-direction: column; font-size: 0.9rem; }
+.resena-autor strong { color: var(--navy); }
+body[data-theme="dark"] .resenas-section {
+  --bg-card: #1B2433;
+  --text: #E0E1DD;
+}
+body[data-theme="dark"] .resena-autor strong { color: #E0E1DD; }
+
 .reveal {
   opacity: 0;
   transform: translateY(20px);
@@ -889,6 +926,15 @@ body[data-theme="dark"] .service-page .btn-ghost {
 .socials-table th:nth-child(2), .socials-table td:nth-child(2) { width: 38%; }
 .socials-table th:nth-child(3), .socials-table td:nth-child(3) { width: 18%; }
 .socials-table th:nth-child(4), .socials-table td:nth-child(4) { width: 22%; }
+.resenas-table { width: 100%; table-layout: fixed; }
+.resenas-table th, .resenas-table td { padding: 8px 10px; font-size: .85rem; }
+.resenas-table th:nth-child(1), .resenas-table td:nth-child(1) { width: 32%; }
+.resenas-table th:nth-child(2), .resenas-table td:nth-child(2) { width: 20%; }
+.resenas-table th:nth-child(3), .resenas-table td:nth-child(3) { width: 18%; }
+.resenas-table th:nth-child(4), .resenas-table td:nth-child(4) { width: 30%; }
+.resena-rating-stars { white-space: nowrap; }
+.resena-rating-star { color: var(--gold); }
+.resena-rating-star.is-empty { color: #b8c2cc; }
 .admin-table th, .admin-table td {
   padding: 8px 10px;
   border-bottom: 1px solid #d5dadc;

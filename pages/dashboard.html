@@ -37,6 +37,7 @@
         <a href="#noticias">Noticias</a>
         <a href="#leads">Leads</a>
         <a href="#redes">Redes Sociales</a>
+        <a href="#resenas">Reseñas</a>
       </nav>
       <button id="btn-logout" class="dashboard-logout" type="button">Cerrar Sesión</button>
     </aside>
@@ -160,6 +161,42 @@
             <div class="service-form-actions">
               <button class="button button-primary" type="submit">Guardar</button>
               <button id="btn-cancelar-red" class="button btn-cancel" type="button">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <section id="resenas" class="dashboard-panel" aria-labelledby="resenas-title">
+        <h2 id="resenas-title">Reseñas de clientes</h2>
+        <button id="btn-nueva-resena" class="button button-primary" type="button">+ Nueva Reseña</button>
+        <div class="admin-table-wrap">
+          <table id="tabla-resenas" class="admin-table resenas-table">
+            <thead>
+              <tr><th>Autor</th><th>Calificación</th><th>Activo</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="tabla-resenas-body"></tbody>
+          </table>
+        </div>
+        <div id="contenedor-form-resena" style="display: none;">
+          <form id="form-resena" class="dashboard-form">
+            <input type="hidden" id="resena-id" value="">
+            <label for="resena-autor">Autor</label>
+            <input type="text" id="resena-autor" placeholder="Nombre del autor" required>
+            <label for="resena-cargo">Cargo</label>
+            <input type="text" id="resena-cargo" placeholder="Cargo (ej. Administrador)">
+            <label for="resena-empresa">Empresa</label>
+            <input type="text" id="resena-empresa" placeholder="Empresa (opcional)">
+            <label for="resena-contenido">Texto de la reseña</label>
+            <textarea id="resena-contenido" placeholder="Texto de la reseña" required rows="4"></textarea>
+            <label for="resena-calificacion">Calificación</label>
+            <input type="number" id="resena-calificacion" min="1" max="5" value="5">
+            <label>
+              <input type="checkbox" id="resena-destacado">
+              Destacar esta reseña
+            </label>
+            <input type="hidden" id="resena-activo" value="">
+            <div class="service-form-actions">
+              <button class="button button-primary" type="submit">Guardar</button>
+              <button id="btn-cancelar-resena" class="button btn-cancel" type="button">Cancelar</button>
             </div>
           </form>
         </div>
