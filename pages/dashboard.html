@@ -7,6 +7,7 @@
   <title>Dashboard | BlackBird</title>
   <link rel="stylesheet" href="../assets/css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="../assets/js/supabase-config.js"></script>
 </head>
 <body class="dashboard-page">
@@ -34,6 +35,7 @@
         <a href="#servicios" aria-current="page">Servicios</a>
         <a href="#clientes">Clientes</a>
         <a href="#noticias">Noticias</a>
+        <a href="#leads">Leads</a>
       </nav>
       <button id="btn-logout" class="dashboard-logout" type="button">Cerrar Sesión</button>
     </aside>
@@ -74,8 +76,46 @@
           </form>
         </div>
       </section>
+      <section id="leads" class="dashboard-panel" aria-labelledby="leads-title">
+        <h2 id="leads-title">Leads capturados por Kira</h2>
+        <div style="margin-bottom: 1rem;">
+          <label for="filtro-estado">Filtrar por estado:</label>
+          <select id="filtro-estado">
+            <option value="">Todos</option>
+            <option value="nuevo">Nuevo</option>
+            <option value="contactado">Contactado</option>
+            <option value="cerrado">Cerrado</option>
+          </select>
+        </div>
+        <button id="btn-exportar-pdf" class="button button-primary" type="button">Exportar PDF</button>
+        <div class="leads-table-wrap">
+          <table class="admin-table leads-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Servicio</th>
+                <th>Detalles</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-leads-body">
+              <!-- Se llena con JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </div>
+  <dialog id="lead-modal" class="modal-lead" aria-labelledby="lead-modal-title">
+    <div class="modal-lead-header">
+      <h2 id="lead-modal-title">Detalle del lead</h2>
+      <button id="lead-modal-close" class="modal-lead-close" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div id="lead-modal-content" class="modal-lead-content"></div>
+  </dialog>
   <script src="../assets/js/admin.js"></script>
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
 </body>

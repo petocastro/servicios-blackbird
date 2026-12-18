@@ -1,4 +1,5 @@
 const CHAT_PROXY_URL = "https://blackbird-chat-proxy.peto-castro.workers.dev/";
+const chatHistory = [];
 
 (() => {
   const header = document.querySelector("#site-header");
@@ -28,11 +29,19 @@ const CHAT_PROXY_URL = "https://blackbird-chat-proxy.peto-castro.workers.dev/";
   const chatInput = document.querySelector("#chat-input");
 
   const enviarMensajeAlChat = async (mensaje) => {
+    chatHistory.push({ role: "user", text: mensaje });
+    if (chatHistory.length > 20) {
+      chatHistory.splice(0, chatHistory.length - 20);
+    }
+
     try {
       const response = await fetch(CHAT_PROXY_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: mensaje })
+        body: JSON.stringify({
+          message: mensaje,
+          history: chatHistory.slice(0, -1)
+        })
       });
       if (!response.ok) {
         throw new Error(`El proxy respondió con HTTP ${response.status}.`);
@@ -41,6 +50,10 @@ const CHAT_PROXY_URL = "https://blackbird-chat-proxy.peto-castro.workers.dev/";
       const data = await response.json();
       if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
         throw new Error("La respuesta del proxy no contiene un mensaje válido.");
+      }
+      chatHistory.push({ role: "model", text: data.reply });
+      if (chatHistory.length > 20) {
+        chatHistory.splice(0, chatHistory.length - 20);
       }
       return data.reply;
     } catch (error) {
