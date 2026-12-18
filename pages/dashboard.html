@@ -36,6 +36,7 @@
         <a href="#clientes">Clientes</a>
         <a href="#noticias">Noticias</a>
         <a href="#leads">Leads</a>
+        <a href="#redes">Redes Sociales</a>
       </nav>
       <button id="btn-logout" class="dashboard-logout" type="button">Cerrar Sesión</button>
     </aside>
@@ -132,6 +133,35 @@
               <!-- Se llena con JS -->
             </tbody>
           </table>
+        </div>
+      </section>
+      <section id="redes" class="dashboard-panel" aria-labelledby="redes-title">
+        <h2 id="redes-title">Redes Sociales</h2>
+        <button id="btn-nueva-red" class="button button-primary" type="button">+ Nueva Red Social</button>
+        <div class="admin-table-wrap">
+          <table id="tabla-redes" class="admin-table socials-table">
+            <thead>
+              <tr><th>Nombre</th><th>URL</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="tabla-redes-body"></tbody>
+          </table>
+        </div>
+        <div id="contenedor-form-red" style="display: none;">
+          <form id="form-red" class="dashboard-form">
+            <input type="hidden" id="red-id" value="">
+            <label for="red-nombre">Nombre</label>
+            <input type="text" id="red-nombre" placeholder="Nombre (ej. Instagram)" required>
+            <label for="red-url">URL</label>
+            <input type="text" id="red-url" placeholder="https://... o # si aún no tienes el link" required>
+            <label for="red-icono">Icono (opcional)</label>
+            <input type="text" id="red-icono" placeholder="Icono (ej. instagram, facebook, linkedin)">
+            <small>Escribe el nombre de la red para mostrar su icono automáticamente.</small>
+            <input type="hidden" id="red-activo" value="">
+            <div class="service-form-actions">
+              <button class="button button-primary" type="submit">Guardar</button>
+              <button id="btn-cancelar-red" class="button btn-cancel" type="button">Cancelar</button>
+            </div>
+          </form>
         </div>
       </section>
     </main>

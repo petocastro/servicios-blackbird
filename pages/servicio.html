@@ -36,14 +36,36 @@
   <main>
     <section class="section" aria-labelledby="servicio-titulo">
       <div class="container" id="servicio-detalle" aria-live="polite">
-        <div class="service-detail-content">
-          <img id="servicio-imagen" class="service-detail-img" alt="" hidden>
-          <p class="eyebrow">Servicios BlackBird</p>
-          <h1 class="section-title" id="servicio-titulo">Cargando servicio...</h1>
-          <div class="service-description" id="servicio-descripcion"></div>
-          <div class="service-detail-actions">
-            <a class="button button-primary" href="../index.html#contacto">Solicitar cotización</a>
-            <a class="button button-primary" href="../index.html#servicios">Volver a servicios</a>
+        <div class="servicio-detalle-layout servicio-detalle-layout--sin-imagen">
+          <div class="servicio-detalle-media" hidden>
+            <img id="servicio-imagen" class="servicio-detalle-img" alt="" hidden>
+          </div>
+          <div class="servicio-detalle-content">
+            <p class="eyebrow">SERVICIOS BLACKBIRD</p>
+            <h1 class="servicio-detalle-title" id="servicio-titulo">Cargando servicio...</h1>
+            <div class="servicio-detalle-desc" id="servicio-descripcion"></div>
+            <div class="servicio-detalle-actions">
+              <a href="../index.html#contacto" class="btn-icon-action btn-primary" aria-label="Solicitar cotización" title="Solicitar cotización">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"/>
+                  <path d="m3 7 9 6 9-6"/>
+                </svg>
+              </a>
+              <a href="../index.html#servicios" class="btn-icon-action btn-ghost" aria-label="Volver a servicios" title="Volver a servicios">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m12 19-7-7 7-7"/>
+                  <path d="M5 12h14"/>
+                </svg>
+              </a>
+              <button id="btn-compartir" class="btn-icon-action btn-ghost" type="button" aria-label="Compartir" title="Compartir">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3"/>
+                  <circle cx="6" cy="12" r="3"/>
+                  <circle cx="18" cy="19" r="3"/>
+                  <path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -68,7 +90,7 @@
         </div>
         <div>
           <h2>Redes sociales</h2>
-          <div class="social-list"><a href="#" target="_blank" rel="noopener">Instagram</a><a href="#" target="_blank" rel="noopener">Facebook</a><a href="#" target="_blank" rel="noopener">LinkedIn</a></div>
+          <div class="social-list" id="social-list"></div>
         </div>
       </div>
       <div class="legal">

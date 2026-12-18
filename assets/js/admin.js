@@ -32,6 +32,17 @@ const clientLogoUrlInput = document.querySelector("#cli-logo-url-actual");
 const newClientButton = document.querySelector("#btn-nuevo-cliente");
 const cancelClientButton = document.querySelector("#btn-cancelar-cliente");
 
+const socialTableBody = document.querySelector("#tabla-redes-body");
+const socialForm = document.querySelector("#form-red");
+const socialFormContainer = document.querySelector("#contenedor-form-red");
+const socialIdInput = document.querySelector("#red-id");
+const socialNameInput = document.querySelector("#red-nombre");
+const socialUrlInput = document.querySelector("#red-url");
+const socialIconInput = document.querySelector("#red-icono");
+const socialActiveInput = document.querySelector("#red-activo");
+const newSocialButton = document.querySelector("#btn-nueva-red");
+const cancelSocialButton = document.querySelector("#btn-cancelar-red");
+
 const logoutButton = document.querySelector("#btn-logout");
 
 // ==========================================================
@@ -640,6 +651,202 @@ if (clientTableBody) {
 }
 
 // ==========================================================
+// REDES SOCIALES
+// ==========================================================
+const setSocialFormVisible = (visible) => {
+  if (socialFormContainer) socialFormContainer.style.display = visible ? "block" : "none";
+};
+
+const resetSocialForm = () => {
+  if (!socialForm) return;
+  socialForm.reset();
+  if (socialIdInput) socialIdInput.value = "";
+  if (socialActiveInput) socialActiveInput.value = "";
+  const submitButton = socialForm.querySelector('button[type="submit"]');
+  if (submitButton) submitButton.textContent = "Guardar";
+};
+
+const cargarTablaRedes = async () => {
+  if (!socialTableBody) return;
+
+  const showMessage = (message) => {
+    socialTableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.textContent = message;
+    row.append(cell);
+    socialTableBody.append(row);
+  };
+
+  showMessage("Cargando redes sociales...");
+  try {
+    const { data, error } = await supabaseClient
+      .from("redes_sociales")
+      .select("id, nombre, url, icono, activo, orden")
+      .order("orden", { ascending: true })
+      .order("id", { ascending: true });
+    if (error) throw error;
+    if (!Array.isArray(data)) throw new Error("La respuesta de redes sociales no es válida.");
+
+    socialTableBody.replaceChildren();
+    if (!data.length) {
+      showMessage("No hay redes sociales registradas.");
+      return;
+    }
+
+    data.forEach((social) => {
+      const row = document.createElement("tr");
+      const nameCell = document.createElement("td");
+      const urlCell = document.createElement("td");
+      const statusCell = document.createElement("td");
+      const actionsCell = document.createElement("td");
+
+      nameCell.textContent = social.nombre ?? "";
+      urlCell.textContent = social.url ?? "";
+      statusCell.textContent = social.activo ? "Activo" : "Inactivo";
+      statusCell.className = social.activo ? "status-active" : "status-inactive";
+
+      const editButton = createActionButton("btn-edit", "Editar red social", "edit");
+      editButton.dataset.id = String(social.id);
+
+      const statusButton = createActionButton(
+        "btn-toggle-status",
+        social.activo ? "Desactivar red social" : "Activar red social",
+        social.activo ? "lock" : "check"
+      );
+      statusButton.dataset.id = String(social.id);
+      statusButton.dataset.active = String(Boolean(social.activo));
+
+      actionsCell.className = "admin-table-actions";
+      actionsCell.append(editButton, statusButton);
+      row.append(nameCell, urlCell, statusCell, actionsCell);
+      socialTableBody.append(row);
+    });
+  } catch (error) {
+    console.error("No se pudieron cargar las redes sociales.", error);
+    showMessage("No se pudieron cargar las redes sociales.");
+  }
+};
+
+if (newSocialButton && socialForm) {
+  newSocialButton.addEventListener("click", () => {
+    resetSocialForm();
+    setSocialFormVisible(true);
+    socialNameInput?.focus();
+  });
+}
+
+if (cancelSocialButton) {
+  cancelSocialButton.addEventListener("click", () => {
+    resetSocialForm();
+    setSocialFormVisible(false);
+  });
+}
+
+if (socialForm) {
+  socialForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submitButton = socialForm.querySelector('button[type="submit"]');
+    const id = socialIdInput?.value.trim();
+    submitButton.disabled = true;
+
+    try {
+      const nombre = socialNameInput.value.trim();
+      const url = socialUrlInput.value.trim();
+      if (!nombre) throw new Error("Ingresa el nombre de la red social.");
+      if (url !== "#" && !/^https?:\/\//i.test(url)) {
+        throw new Error("La URL debe comenzar con http:// o https://, o ser #.");
+      }
+
+      const social = {
+        nombre,
+        url,
+        icono: socialIconInput.value.trim() || null,
+        activo: id ? socialActiveInput.value === "true" : true,
+      };
+
+      if (id) {
+        const { error } = await supabaseClient
+          .from("redes_sociales")
+          .update(social)
+          .eq("id", id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabaseClient
+          .from("redes_sociales")
+          .insert([social]);
+        if (error) throw error;
+      }
+
+      resetSocialForm();
+      setSocialFormVisible(false);
+      await cargarTablaRedes();
+      mostrarToast(id ? "Red social actualizada" : "Red social guardada", "success");
+    } catch (error) {
+      console.error("No se pudo guardar la red social.", error);
+      mostrarToast(`No se pudo guardar la red social: ${error.message}`, "error");
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+}
+
+if (socialTableBody) {
+  socialTableBody.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-id]");
+    if (!button || !socialTableBody.contains(button)) return;
+    const id = button.dataset.id;
+
+    if (button.classList.contains("btn-toggle-status")) {
+      const isActive = button.dataset.active === "true";
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient
+          .from("redes_sociales")
+          .update({ activo: !isActive })
+          .eq("id", id);
+        if (error) throw error;
+        await cargarTablaRedes();
+        mostrarToast(`Red social ${isActive ? "desactivada" : "activada"}`, "success");
+      } catch (error) {
+        console.error("No se pudo cambiar el estado de la red social.", error);
+        mostrarToast(`No se pudo cambiar el estado: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
+    if (button.classList.contains("btn-edit")) {
+      button.disabled = true;
+      try {
+        const { data, error } = await supabaseClient
+          .from("redes_sociales")
+          .select("id, nombre, url, icono, activo")
+          .eq("id", id)
+          .single();
+        if (error) throw error;
+
+        socialIdInput.value = String(data.id);
+        socialNameInput.value = data.nombre ?? "";
+        socialUrlInput.value = data.url ?? "";
+        socialIconInput.value = data.icono ?? "";
+        socialActiveInput.value = String(Boolean(data.activo));
+        socialForm.querySelector('button[type="submit"]').textContent = "Actualizar";
+        setSocialFormVisible(true);
+        socialNameInput.focus();
+      } catch (error) {
+        console.error("No se pudo cargar la red social para editarla.", error);
+        mostrarToast(`No se pudo cargar la red social: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+  });
+}
+
+// ==========================================================
 // LEADS
 // ==========================================================
 const cargarTablaLeads = async (filtroEstado = "") => {
@@ -797,6 +1004,7 @@ if (leadStatusFilter) {
 
     cargarTablaServicios();
     cargarTablaClientes();
+    cargarTablaRedes();
     cargarTablaLeads();
   } catch (error) {
     console.error("No se pudo verificar la sesión.", error);

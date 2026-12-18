@@ -264,6 +264,8 @@ const chatHistory = [];
     const title = detail.querySelector("#servicio-titulo");
     const description = detail.querySelector("#servicio-descripcion");
     const image = detail.querySelector("#servicio-imagen");
+    const media = detail.querySelector(".servicio-detalle-media");
+    const layout = detail.querySelector(".servicio-detalle-layout");
     const id = new URLSearchParams(window.location.search).get("id");
     if (!id) {
       title.textContent = "Servicio no encontrado";
@@ -289,10 +291,14 @@ const chatHistory = [];
         image.src = imageUrl;
         image.alt = `Imagen de ${titulo}`;
         image.hidden = false;
+        media.hidden = false;
+        layout.classList.remove("servicio-detalle-layout--sin-imagen");
       } else {
         image.hidden = true;
         image.removeAttribute("src");
         image.alt = "";
+        media.hidden = true;
+        layout.classList.add("servicio-detalle-layout--sin-imagen");
       }
       document.title = `${titulo} | BlackBird`;
     } catch (error) {
@@ -300,8 +306,36 @@ const chatHistory = [];
       title.textContent = "Servicio no disponible";
       description.textContent = error.message || "No se pudo cargar este servicio.";
       image.hidden = true;
+      media.hidden = true;
+      layout.classList.add("servicio-detalle-layout--sin-imagen");
     }
   };
+
+  const shareButton = document.querySelector("#btn-compartir");
+  if (shareButton) {
+    const compartirServicio = async () => {
+      const url = window.location.href;
+      const title = document.querySelector("#servicio-detalle h1")?.textContent?.trim()
+        || document.title;
+
+      try {
+        if (navigator.share) {
+          await navigator.share({ title, text: title, url });
+        } else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+          const originalText = shareButton.textContent || "Compartir";
+          shareButton.textContent = "¡Enlace copiado!";
+          window.setTimeout(() => {
+            shareButton.textContent = originalText;
+          }, 2000);
+        }
+      } catch {
+        // El usuario puede cancelar el diálogo de compartir o el navegador puede rechazar la copia.
+      }
+    };
+
+    shareButton.addEventListener("click", compartirServicio);
+  }
 
   const cargarClientes = async () => {
     const track = document.querySelector(".clientes-track");
@@ -352,8 +386,76 @@ const chatHistory = [];
     }
   };
 
+  const socialIcons = {
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4Z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 3.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8ZM3.5 9h3.4v11.5H3.5V9Zm5.5 0h3.3v1.6h.1c.5-.9 1.6-1.9 3.3-1.9 3.5 0 4.2 2.3 4.2 5.2v6.6h-3.4v-5.9c0-1.4 0-3.2-2-3.2s-2.2 1.5-2.2 3.1v6H9V9Z"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8.5 7.5c.3-.3.7-.3 1-.1l1.3 1.8c.2.3.1.7-.2.9l-.7.5c.7 1.4 1.8 2.5 3.2 3.2l.5-.7c.2-.3.6-.4.9-.2l1.8 1.3"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 8.2a7.1 7.1 0 0 1-4.3-1.4v7.1a5.7 5.7 0 1 1-5.7-5.7c.4 0 .8 0 1.2.1v3.2a2.5 2.5 0 1 0 1.3 2.2V2.5h3.2c.3 2 2 3.6 4.3 3.8v1.9Z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.8 5.7 22H2.5l7.3-8.4L1.8 2h6.5l4.5 6.7L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 23.5 12a31 31 0 0 0-.5-4.8ZM9.7 15.3V8.7l5.8 3.3-5.8 3.3Z"/></svg>',
+  };
+
+  const getSocialIcon = (icono) => {
+    const key = String(icono ?? "").toLowerCase().replace(/\s+/g, "");
+    return socialIcons[key] ?? "";
+  };
+
+  const cargarRedesSociales = async () => {
+    const socialList = document.querySelector("#social-list");
+    if (!socialList) return;
+
+    try {
+      const redes = await consultarSupabase(
+        "redes_sociales?select=*&activo=eq.true&order=orden.asc"
+      );
+      if (!Array.isArray(redes)) {
+        throw new Error("La respuesta de redes sociales no es válida.");
+      }
+
+      socialList.replaceChildren();
+      redes.forEach((red) => {
+        const nombre = String(red.nombre ?? "");
+        const link = document.createElement("a");
+        const url = String(red.url ?? "").trim();
+        link.setAttribute("aria-label", nombre);
+        link.className = "social-link";
+
+        if (url === "#") {
+          link.href = "#";
+          link.title = "Próximamente";
+          link.classList.add("social-link--pending");
+          link.addEventListener("click", (event) => event.preventDefault());
+        } else {
+          const safeUrl = safeImageUrl(url);
+          if (!safeUrl) {
+            console.error("Se omitió una red social con una URL no válida.", red);
+            return;
+          }
+          link.href = safeUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+
+        const iconMarkup = getSocialIcon(red.icono);
+        if (iconMarkup) {
+          const icon = document.createElement("span");
+          icon.className = "social-icon";
+          icon.innerHTML = iconMarkup;
+          link.append(icon);
+        }
+        link.append(document.createTextNode(iconMarkup ? ` ${nombre}` : nombre));
+        socialList.append(link);
+      });
+    } catch (error) {
+      console.error("No se pudieron cargar las redes sociales de Supabase.", error);
+      socialList.replaceChildren();
+    }
+  };
+
   document.querySelector("#current-year").textContent = new Date().getFullYear();
   cargarServicios();
   cargarDetalleServicio();
   cargarClientes();
+  cargarRedesSociales();
 })();
