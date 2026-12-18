@@ -1,31 +1,130 @@
-function mostrarToast(mensaje, tipo) {
-  const container = document.querySelector("#toast-container");
-  if (!container) return;
-
-  const toast = document.createElement("div");
-  const toastType = tipo === "error" ? "error" : "success";
-  toast.className = `toast toast-${toastType}`;
-  toast.setAttribute("role", toastType === "error" ? "alert" : "status");
-  toast.textContent = mensaje;
-  container.append(toast);
-
-  window.setTimeout(() => {
-    toast.classList.add("toast-exit");
-    window.setTimeout(() => toast.remove(), 400);
-  }, 3600);
-}
-
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// ==========================================================
+// ELEMENTOS DEL DOM
+// ==========================================================
 const loginForm = document.querySelector("#login-form");
 const loginButton = document.querySelector("#btn-login");
 const loginError = document.querySelector("#login-error");
 
+const serviceTableBody = document.querySelector("#tabla-servicios-body");
+const clientTableBody = document.querySelector("#tabla-clientes-body");
+const leadsTableBody = document.querySelector("#tabla-leads-body");
+const leadStatusFilter = document.querySelector("#filtro-estado");
+
+const serviceForm = document.querySelector("#form-nuevo-servicio");
+const serviceFormContainer = document.querySelector("#contenedor-form-servicio");
+const serviceIdInput = document.querySelector("#serv-id");
+const serviceTitleInput = document.querySelector("#serv-titulo");
+const serviceShortDescInput = document.querySelector("#serv-desc-corta");
+const serviceLongDescInput = document.querySelector("#serv-desc-larga");
+const serviceImageFileInput = document.querySelector("#serv-imagen-file");
+const serviceImageUrlInput = document.querySelector("#serv-imagen-url-actual");
+const newServiceButton = document.querySelector("#btn-nuevo-servicio");
+const cancelServiceButton = document.querySelector("#btn-cancelar-servicio");
+
+const clientForm = document.querySelector("#form-cliente");
+const clientFormContainer = document.querySelector("#contenedor-form-cliente");
+const clientIdInput = document.querySelector("#cli-id");
+const clientNameInput = document.querySelector("#cli-nombre");
+const clientLogoFileInput = document.querySelector("#cli-logo-file");
+const clientLogoUrlInput = document.querySelector("#cli-logo-url-actual");
+const newClientButton = document.querySelector("#btn-nuevo-cliente");
+const cancelClientButton = document.querySelector("#btn-cancelar-cliente");
+
+const logoutButton = document.querySelector("#btn-logout");
+
+// ==========================================================
+// UTILIDADES
+// ==========================================================
+const iconPaths = {
+  eye: [
+    "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z",
+    "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  ],
+  check: ["M20 6 9 17l-5-5"],
+  lock: [
+    "M5 11h14v10H5z",
+    "M8 11V7a4 4 0 0 1 8 0v4",
+  ],
+  edit: [
+    "M16 4l4 4M4 20l4-.8L20 7a2.1 2.1 0 0 0-3-3L5 16l-1 4Z",
+  ],
+  whatsapp: [
+    "M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21",
+    "M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1",
+  ],
+};
+
+function createIcon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const paths = iconPaths[name] || iconPaths.check;
+  paths.forEach((d) => {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  });
+  return svg;
+}
+
+function createActionButton(className, ariaLabel, iconName) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `btn-icon ${className}`;
+  button.setAttribute("aria-label", ariaLabel);
+  button.setAttribute("title", ariaLabel);
+  button.append(createIcon(iconName));
+  return button;
+}
+
+function safeImageUrl(url) {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+// ==========================================================
+// TOASTS
+// ==========================================================
+function mostrarToast(mensaje, tipo = "success") {
+  let container = document.querySelector("#toast-container");
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "toast-container";
+    container.className = "toast-container";
+    document.body.append(container);
+  }
+  const toast = document.createElement("div");
+  toast.className = `toast toast-${tipo}`;
+  toast.textContent = mensaje;
+  container.append(toast);
+  setTimeout(() => {
+    toast.remove();
+  }, 4000);
+}
+
+// ==========================================================
+// LOGIN
+// ==========================================================
 if (loginForm && loginButton && loginError) {
-  loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  loginButton.addEventListener("click", async () => {
     loginError.hidden = true;
     loginError.textContent = "";
+    if (!loginForm.reportValidity()) return;
 
     const email = document.querySelector("#login-email").value.trim();
     const password = document.querySelector("#login-password").value;
@@ -49,211 +148,500 @@ if (loginForm && loginButton && loginError) {
   });
 }
 
-const serviceTableBody = document.querySelector("#tabla-servicios-body");
-const leadsTableBody = document.querySelector("#tabla-leads-body");
-const leadStatusFilter = document.querySelector("#filtro-estado");
-const leadModal = document.querySelector("#lead-modal");
-const leadModalContent = document.querySelector("#lead-modal-content");
-const leadModalCloseButton = document.querySelector("#lead-modal-close");
-const exportLeadsButton = document.querySelector("#btn-exportar-pdf");
-const serviceForm = document.querySelector("#form-nuevo-servicio");
-const serviceFormContainer = document.querySelector("#contenedor-form-servicio");
-const serviceIdInput = document.querySelector("#serv-id");
-const newServiceButton = document.querySelector("#btn-nuevo-servicio");
-const cancelServiceButton = document.querySelector("#btn-cancelar-servicio");
-
-const createLeadIcon = (iconName) => {
-  const paths = {
-    eye: [
-      "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z",
-      "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
-    ],
-    check: ["m5 12 4 4L19 6"],
-    lock: [
-      "M5 11h14v10H5z",
-      "M8 11V7a4 4 0 0 1 8 0v4",
-    ],
-    whatsapp: [
-      "M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 20 11.5Z",
-      "M8.5 7.5c.3-.3.7-.3 1-.1l1.3 1.8c.2.3.1.7-.2.9l-.7.5c.7 1.4 1.8 2.5 3.2 3.2l.5-.7c.2-.3.6-.4.9-.2l1.8 1.3c.3.2.3.7 0 1-.5.5-1.1.8-1.8.7-3.9-.6-7-3.7-7.6-7.6-.1-.7.2-1.4.7-1.8Z",
-    ],
-  };
-  const svgNamespace = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNamespace, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("focusable", "false");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "2");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-
-  paths[iconName].forEach((pathData) => {
-    const path = document.createElementNS(svgNamespace, "path");
-    path.setAttribute("d", pathData);
-    svg.append(path);
-  });
-  return svg;
-};
-
-const createLeadActionButton = (className, label, iconName) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = `btn-icon ${className}`;
-  button.setAttribute("aria-label", label);
-  button.title = label;
-  button.append(createLeadIcon(iconName));
-  return button;
-};
-
-const mostrarDetalleLead = (lead) => {
-  if (!leadModal || !leadModalContent) return;
-
-  leadModalContent.replaceChildren();
-  const appendField = (label, value) => {
-    const field = document.createElement("div");
-    field.className = "modal-lead-field";
-
-    const fieldLabel = document.createElement("strong");
-    fieldLabel.textContent = label;
-    const fieldValue = document.createElement("span");
-    fieldValue.textContent = value;
-
-    field.append(fieldLabel, fieldValue);
-    leadModalContent.append(field);
-    return fieldValue;
-  };
-
-  appendField("Nombre", String(lead.nombre ?? "—"));
-
-  const phone = String(lead.telefono ?? "").trim();
-  const phoneValue = appendField("Teléfono", phone || "—");
-  const phoneDigits = phone.replace(/\D/g, "");
-  if (phoneDigits) {
-    const whatsapp = document.createElement("a");
-    whatsapp.href = `https://wa.me/${phoneDigits}`;
-    whatsapp.target = "_blank";
-    whatsapp.rel = "noopener noreferrer";
-    whatsapp.textContent = phone;
-    phoneValue.replaceWith(whatsapp);
-  }
-
-  if (lead.email) appendField("Email", String(lead.email));
-  appendField("Servicio", String(lead.servicio ?? "—"));
-  appendField("Zona", String(lead.zona ?? "—"));
-  appendField("Horario", String(lead.horario ?? "—"));
-  appendField("Notas", String(lead.notas ?? "—"));
-  appendField(
-    "Creado",
-    lead.creado_en ? new Date(lead.creado_en).toLocaleString("es-BO") : "—",
-  );
-
-  leadModal.showModal();
-};
-
-if (leadModal && leadModalCloseButton) {
-  leadModalCloseButton.addEventListener("click", () => leadModal.close());
-  leadModal.addEventListener("click", (event) => {
-    if (event.target === leadModal) leadModal.close();
+// ==========================================================
+// LOGOUT
+// ==========================================================
+if (logoutButton) {
+  logoutButton.addEventListener("click", async () => {
+    logoutButton.disabled = true;
+    try {
+      const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      window.location.replace("admin.html");
+    } catch (error) {
+      console.error("No se pudo cerrar la sesión.", error);
+      mostrarToast("No se pudo cerrar la sesión. Intenta de nuevo.", "error");
+      logoutButton.disabled = false;
+    }
   });
 }
 
+// ==========================================================
+// SERVICIOS
+// ==========================================================
 const setServiceFormVisible = (visible) => {
   if (serviceFormContainer) serviceFormContainer.style.display = visible ? "block" : "none";
 };
 
 const resetServiceForm = () => {
+  if (!serviceForm) return;
   serviceForm.reset();
-  serviceIdInput.value = "";
-  serviceForm.querySelector('button[type="submit"]').textContent = "Guardar Servicio";
-};
-
-const showServiceTableMessage = (message) => {
-  serviceTableBody.replaceChildren();
-  const row = document.createElement("tr");
-  const cell = document.createElement("td");
-  cell.colSpan = 5;
-  cell.textContent = message;
-  row.append(cell);
-  serviceTableBody.append(row);
-};
-
-const safeImageUrl = (value) => {
-  if (typeof value !== "string" || !value.trim()) return "";
-  try {
-    const url = new URL(value.trim());
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
+  if (serviceIdInput) serviceIdInput.value = "";
+  if (serviceImageUrlInput) serviceImageUrlInput.value = "";
+  const submitBtn = serviceForm.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.textContent = "Guardar Servicio";
 };
 
 const cargarTablaServicios = async () => {
   if (!serviceTableBody) return;
-  showServiceTableMessage("Cargando servicios...");
 
+  const showMessage = (message) => {
+    serviceTableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.textContent = message;
+    row.append(cell);
+    serviceTableBody.append(row);
+  };
+
+  showMessage("Cargando servicios...");
   try {
     const { data, error } = await supabaseClient
       .from("servicios")
       .select("id, titulo, descripcion_corta, imagen_url, activo")
       .order("id", { ascending: true });
     if (error) throw error;
+    if (!Array.isArray(data)) throw new Error("La respuesta de servicios no es válida.");
 
     serviceTableBody.replaceChildren();
     if (!data.length) {
-      showServiceTableMessage("No hay servicios registrados.");
+      showMessage("No hay servicios registrados.");
       return;
     }
 
     data.forEach((service) => {
       const row = document.createElement("tr");
       const titleCell = document.createElement("td");
-      const descriptionCell = document.createElement("td");
-      const imageCell = document.createElement("td");
-      const statusCell = document.createElement("td");
-      const actionsCell = document.createElement("td");
-      const editButton = document.createElement("button");
-      const statusButton = document.createElement("button");
-
       titleCell.textContent = service.titulo ?? "";
-      descriptionCell.textContent = service.descripcion_corta ?? "";
+      row.append(titleCell);
+
+      const descCell = document.createElement("td");
+      descCell.textContent = service.descripcion_corta ?? "";
+      row.append(descCell);
+
+      const imageCell = document.createElement("td");
       const imageUrl = safeImageUrl(service.imagen_url);
       if (imageUrl) {
-        const image = document.createElement("img");
-        image.src = imageUrl;
-        image.alt = `Imagen de ${service.titulo ?? "servicio"}`;
-        image.loading = "lazy";
-        image.className = "admin-service-thumbnail";
-        imageCell.append(image);
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        img.alt = `Imagen de ${service.titulo ?? "servicio"}`;
+        img.loading = "lazy";
+        img.className = "admin-service-thumbnail";
+        imageCell.append(img);
       } else {
         imageCell.textContent = "—";
       }
+      row.append(imageCell);
+
+      const statusCell = document.createElement("td");
       statusCell.textContent = service.activo ? "Activo" : "Inactivo";
       statusCell.className = service.activo ? "status-active" : "status-inactive";
+      row.append(statusCell);
 
-      editButton.type = "button";
-      editButton.className = "btn-edit";
-      editButton.dataset.id = String(service.id);
-      editButton.textContent = "Editar";
-
-      statusButton.type = "button";
-      statusButton.className = "btn-toggle-status";
-      statusButton.dataset.id = String(service.id);
-      statusButton.dataset.active = String(Boolean(service.activo));
-      statusButton.textContent = service.activo ? "Desactivar" : "Activar";
-
+      const actionsCell = document.createElement("td");
       actionsCell.className = "admin-table-actions";
-      actionsCell.append(editButton, statusButton);
-      row.append(titleCell, descriptionCell, imageCell, statusCell, actionsCell);
+
+      const editBtn = createActionButton("btn-edit", "Editar servicio", "edit");
+      editBtn.dataset.id = String(service.id);
+
+      const toggleBtn = createActionButton(
+        "btn-toggle-status",
+        service.activo ? "Desactivar servicio" : "Activar servicio",
+        service.activo ? "lock" : "check"
+      );
+      toggleBtn.dataset.id = String(service.id);
+      toggleBtn.dataset.active = String(Boolean(service.activo));
+
+      actionsCell.append(editBtn, toggleBtn);
+      row.append(actionsCell);
       serviceTableBody.append(row);
     });
   } catch (error) {
     console.error("No se pudieron cargar los servicios.", error);
-    showServiceTableMessage("No se pudieron cargar los servicios.");
+    showMessage("No se pudieron cargar los servicios.");
   }
 };
 
+if (newServiceButton && serviceForm) {
+  newServiceButton.addEventListener("click", () => {
+    resetServiceForm();
+    setServiceFormVisible(true);
+    serviceTitleInput?.focus();
+  });
+}
+
+if (cancelServiceButton) {
+  cancelServiceButton.addEventListener("click", () => {
+    resetServiceForm();
+    setServiceFormVisible(false);
+  });
+}
+
+if (serviceForm) {
+  serviceForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submitButton = serviceForm.querySelector('button[type="submit"]');
+    const id = serviceIdInput?.value.trim();
+    const imageFile = serviceImageFileInput?.files[0];
+    submitButton.disabled = true;
+
+    try {
+      let imageUrl = serviceImageUrlInput?.value.trim() || null;
+      if (imageFile) {
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(imageFile.type)) {
+          throw new Error("Formato no válido. Usa una imagen JPG, PNG o WEBP.");
+        }
+        if (imageFile.size > 2 * 1024 * 1024) {
+          throw new Error("La imagen supera el tamaño máximo de 2 MB.");
+        }
+
+        const uniqueId =
+          globalThis.crypto?.randomUUID?.() ??
+          `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const safeFileName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "imagen";
+        const uniqueFileName = `${Date.now()}-${uniqueId}-${safeFileName}`;
+
+        const { data: uploadedFile, error: uploadError } = await supabaseClient
+          .storage
+          .from("imagenes-servicios")
+          .upload(uniqueFileName, imageFile, { contentType: imageFile.type, upsert: false });
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabaseClient
+          .storage
+          .from("imagenes-servicios")
+          .getPublicUrl(uploadedFile.path);
+        imageUrl = publicUrlData.publicUrl;
+      }
+
+      const service = {
+        titulo: serviceTitleInput.value.trim(),
+        descripcion_corta: serviceShortDescInput.value.trim(),
+        descripcion_larga: serviceLongDescInput.value.trim(),
+        imagen_url: imageUrl,
+      };
+
+      if (id) {
+        const { error } = await supabaseClient
+          .from("servicios")
+          .update(service)
+          .eq("id", id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabaseClient
+          .from("servicios")
+          .insert([{ ...service, activo: true }]);
+        if (error) throw error;
+      }
+
+      resetServiceForm();
+      setServiceFormVisible(false);
+      await cargarTablaServicios();
+      mostrarToast(id ? "Servicio actualizado" : "Servicio guardado", "success");
+    } catch (error) {
+      console.error("No se pudo guardar el servicio.", error);
+      mostrarToast(`No se pudo guardar el servicio: ${error.message}`, "error");
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+}
+
+if (serviceTableBody) {
+  serviceTableBody.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-id]");
+    if (!button || !serviceTableBody.contains(button)) return;
+    const id = button.dataset.id;
+
+    if (button.classList.contains("btn-toggle-status")) {
+      const isActive = button.dataset.active === "true";
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient
+          .from("servicios")
+          .update({ activo: !isActive })
+          .eq("id", id);
+        if (error) throw error;
+        await cargarTablaServicios();
+        mostrarToast(`Servicio ${isActive ? "desactivado" : "activado"}`, "success");
+      } catch (error) {
+        console.error("No se pudo cambiar el estado del servicio.", error);
+        mostrarToast(`No se pudo cambiar el estado: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
+    if (button.classList.contains("btn-edit")) {
+      button.disabled = true;
+      try {
+        const { data, error } = await supabaseClient
+          .from("servicios")
+          .select("*")
+          .eq("id", id)
+          .single();
+        if (error) throw error;
+
+        if (serviceIdInput) serviceIdInput.value = String(data.id);
+        if (serviceTitleInput) serviceTitleInput.value = data.titulo ?? "";
+        if (serviceShortDescInput) serviceShortDescInput.value = data.descripcion_corta ?? "";
+        if (serviceLongDescInput) serviceLongDescInput.value = data.descripcion_larga ?? "";
+        if (serviceImageFileInput) serviceImageFileInput.value = "";
+        if (serviceImageUrlInput) serviceImageUrlInput.value = data.imagen_url ?? "";
+
+        const submitBtn = serviceForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.textContent = "Actualizar Servicio";
+        setServiceFormVisible(true);
+        serviceTitleInput?.focus();
+      } catch (error) {
+        console.error("No se pudo cargar el servicio para editarlo.", error);
+        mostrarToast(`No se pudo cargar el servicio: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+  });
+}
+
+// ==========================================================
+// CLIENTES
+// ==========================================================
+const setClientFormVisible = (visible) => {
+  if (clientFormContainer) clientFormContainer.style.display = visible ? "block" : "none";
+};
+
+const resetClientForm = () => {
+  if (!clientForm) return;
+  clientForm.reset();
+  if (clientIdInput) clientIdInput.value = "";
+  if (clientLogoUrlInput) clientLogoUrlInput.value = "";
+  const submitBtn = clientForm.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.textContent = "Guardar Cliente";
+};
+
+const cargarTablaClientes = async () => {
+  if (!clientTableBody) return;
+
+  const showMessage = (message) => {
+    clientTableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.textContent = message;
+    row.append(cell);
+    clientTableBody.append(row);
+  };
+
+  showMessage("Cargando clientes...");
+  try {
+    const { data, error } = await supabaseClient
+      .from("clientes")
+      .select("id, nombre, logo_url, activo")
+      .order("nombre", { ascending: true });
+    if (error) throw error;
+    if (!Array.isArray(data)) throw new Error("La respuesta de clientes no es válida.");
+
+    clientTableBody.replaceChildren();
+    if (!data.length) {
+      showMessage("No hay clientes registrados.");
+      return;
+    }
+
+    data.forEach((client) => {
+      const row = document.createElement("tr");
+
+      const nameCell = document.createElement("td");
+      nameCell.textContent = client.nombre ?? "";
+      row.append(nameCell);
+
+      const logoCell = document.createElement("td");
+      const logoUrl = safeImageUrl(client.logo_url);
+      if (logoUrl) {
+        const logo = document.createElement("img");
+        logo.src = logoUrl;
+        logo.alt = `Logo de ${client.nombre ?? "cliente"}`;
+        logo.loading = "lazy";
+        logo.className = "admin-client-logo-thumbnail";
+        logoCell.append(logo);
+      } else {
+        logoCell.textContent = "—";
+      }
+      row.append(logoCell);
+
+      const statusCell = document.createElement("td");
+      statusCell.textContent = client.activo ? "Activo" : "Inactivo";
+      statusCell.className = client.activo ? "status-active" : "status-inactive";
+      row.append(statusCell);
+
+      const actionsCell = document.createElement("td");
+      actionsCell.className = "admin-table-actions";
+
+      const editButton = createActionButton("btn-edit", "Editar cliente", "edit");
+      editButton.dataset.id = String(client.id);
+
+      const statusButton = createActionButton(
+        "btn-toggle-status",
+        client.activo ? "Desactivar cliente" : "Activar cliente",
+        client.activo ? "lock" : "check"
+      );
+      statusButton.dataset.id = String(client.id);
+      statusButton.dataset.active = String(Boolean(client.activo));
+
+      actionsCell.append(editButton, statusButton);
+      row.append(actionsCell);
+      clientTableBody.append(row);
+    });
+  } catch (error) {
+    console.error("No se pudieron cargar los clientes.", error);
+    showMessage("No se pudieron cargar los clientes.");
+  }
+};
+
+if (newClientButton && clientForm) {
+  newClientButton.addEventListener("click", () => {
+    resetClientForm();
+    setClientFormVisible(true);
+    clientNameInput?.focus();
+  });
+}
+
+if (cancelClientButton) {
+  cancelClientButton.addEventListener("click", () => {
+    resetClientForm();
+    setClientFormVisible(false);
+  });
+}
+
+if (clientForm) {
+  clientForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submitButton = clientForm.querySelector('button[type="submit"]');
+    const id = clientIdInput?.value.trim();
+    const logoFile = clientLogoFileInput?.files[0];
+    submitButton.disabled = true;
+
+    try {
+      let logoUrl = clientLogoUrlInput?.value.trim() || null;
+      if (logoFile) {
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(logoFile.type)) {
+          throw new Error("Formato no válido. Usa una imagen JPG, PNG o WEBP.");
+        }
+        if (logoFile.size > 2 * 1024 * 1024) {
+          throw new Error("La imagen supera el tamaño máximo de 2 MB.");
+        }
+
+        const uniqueId =
+          globalThis.crypto?.randomUUID?.() ??
+          `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const safeFileName = logoFile.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "logo";
+        const uniqueFileName = `${Date.now()}-${uniqueId}-${safeFileName}`;
+
+        const { data: uploadedFile, error: uploadError } = await supabaseClient
+          .storage
+          .from("logos-clientes")
+          .upload(uniqueFileName, logoFile, { contentType: logoFile.type, upsert: false });
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabaseClient
+          .storage
+          .from("logos-clientes")
+          .getPublicUrl(uploadedFile.path);
+        logoUrl = publicUrlData.publicUrl;
+      }
+
+      const client = {
+        nombre: clientNameInput.value.trim(),
+        logo_url: logoUrl,
+      };
+
+      if (id) {
+        const { error } = await supabaseClient
+          .from("clientes")
+          .update(client)
+          .eq("id", id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabaseClient
+          .from("clientes")
+          .insert([{ ...client, activo: true }]);
+        if (error) throw error;
+      }
+
+      resetClientForm();
+      setClientFormVisible(false);
+      await cargarTablaClientes();
+      mostrarToast(id ? "Cliente actualizado" : "Cliente guardado", "success");
+    } catch (error) {
+      console.error("No se pudo guardar el cliente.", error);
+      mostrarToast(`No se pudo guardar el cliente: ${error.message}`, "error");
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+}
+
+if (clientTableBody) {
+  clientTableBody.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-id]");
+    if (!button || !clientTableBody.contains(button)) return;
+    const id = button.dataset.id;
+
+    if (button.classList.contains("btn-toggle-status")) {
+      const isActive = button.dataset.active === "true";
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient
+          .from("clientes")
+          .update({ activo: !isActive })
+          .eq("id", id);
+        if (error) throw error;
+        await cargarTablaClientes();
+        mostrarToast(`Cliente ${isActive ? "desactivado" : "activado"}`, "success");
+      } catch (error) {
+        console.error("No se pudo cambiar el estado del cliente.", error);
+        mostrarToast(`No se pudo cambiar el estado: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
+    if (button.classList.contains("btn-edit")) {
+      button.disabled = true;
+      try {
+        const { data, error } = await supabaseClient
+          .from("clientes")
+          .select("*")
+          .eq("id", id)
+          .single();
+        if (error) throw error;
+
+        if (clientIdInput) clientIdInput.value = String(data.id);
+        if (clientNameInput) clientNameInput.value = data.nombre ?? "";
+        if (clientLogoFileInput) clientLogoFileInput.value = "";
+        if (clientLogoUrlInput) clientLogoUrlInput.value = data.logo_url ?? "";
+
+        const submitBtn = clientForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.textContent = "Actualizar Cliente";
+        setClientFormVisible(true);
+        clientNameInput?.focus();
+      } catch (error) {
+        console.error("No se pudo cargar el cliente para editarlo.", error);
+        mostrarToast(`No se pudo cargar el cliente: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+  });
+}
+
+// ==========================================================
+// LEADS
+// ==========================================================
 const cargarTablaLeads = async (filtroEstado = "") => {
   if (!leadsTableBody) return;
 
@@ -261,7 +649,7 @@ const cargarTablaLeads = async (filtroEstado = "") => {
     leadsTableBody.replaceChildren();
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 7;
+    cell.colSpan = 8;
     cell.textContent = message;
     row.append(cell);
     leadsTableBody.append(row);
@@ -271,7 +659,7 @@ const cargarTablaLeads = async (filtroEstado = "") => {
   try {
     let query = supabaseClient
       .from("leads")
-      .select("id, creado_en, nombre, telefono, email, servicio, zona, horario, notas, estado")
+      .select("id, creado_en, nombre, telefono, servicio, zona, horario, notas, estado")
       .order("creado_en", { ascending: false });
     if (filtroEstado) query = query.eq("estado", filtroEstado);
 
@@ -286,77 +674,57 @@ const cargarTablaLeads = async (filtroEstado = "") => {
     }
 
     const statusLabels = { nuevo: "Nuevo", contactado: "Contactado", cerrado: "Cerrado" };
+
     data.forEach((lead) => {
       const row = document.createElement("tr");
+
       const dateCell = document.createElement("td");
       dateCell.textContent = lead.creado_en
         ? new Date(lead.creado_en).toLocaleDateString("es-BO")
         : "—";
       row.append(dateCell);
 
-      ["nombre", "telefono"].forEach((field) => {
-        const cell = document.createElement("td");
-        cell.textContent = lead[field] == null ? "—" : String(lead[field]);
-        row.append(cell);
-      });
+      const nameCell = document.createElement("td");
+      nameCell.textContent = lead.nombre ?? "—";
+      row.append(nameCell);
+
+      const phoneCell = document.createElement("td");
+      phoneCell.textContent = lead.telefono ?? "—";
+      row.append(phoneCell);
 
       const serviceCell = document.createElement("td");
-      const service = String(lead.servicio ?? "—");
-      const normalizedService = service.toLowerCase();
-      let serviceLabel = service;
-      if (normalizedService.includes("residencial")) {
-        serviceLabel = "Residencial";
-      } else if (normalizedService.includes("empresarial") || normalizedService.includes("vigilancia")) {
-        serviceLabel = "Vigilancia";
-      } else if (normalizedService.includes("eventos")) {
-        serviceLabel = "Eventos";
-      } else if (normalizedService.includes("cobranzas")) {
-        serviceLabel = "Cobranzas";
-      } else if (normalizedService.includes("monitoreo")) {
-        serviceLabel = "Monitoreo";
-      } else if (service.length > 20) {
-        serviceLabel = `${service.substring(0, 20)}…`;
-      }
-      serviceCell.textContent = serviceLabel;
+      serviceCell.textContent = lead.servicio ?? "—";
       row.append(serviceCell);
 
       const detailsCell = document.createElement("td");
-      const locationSchedule = document.createElement("span");
-      locationSchedule.className = "lead-detail-main";
-      locationSchedule.textContent = `${lead.zona || "—"} · ${lead.horario || "—"}`;
-      detailsCell.append(locationSchedule);
-
-      const notes = String(lead.notas ?? "");
-      if (notes.trim()) {
-        const notesSummary = document.createElement("small");
-        notesSummary.className = "lead-detail-notes";
-        notesSummary.textContent = notes.length > 60
-          ? `${notes.substring(0, 60)}…`
-          : notes;
-        detailsCell.append(notesSummary);
+      const line1 = document.createElement("div");
+      line1.textContent = `${lead.zona || "—"} · ${lead.horario || "—"}`;
+      detailsCell.append(line1);
+      if (lead.notas) {
+        const line2 = document.createElement("div");
+        line2.style.fontSize = "0.8em";
+        line2.style.color = "var(--muted)";
+        line2.textContent =
+          lead.notas.length > 60 ? `${lead.notas.substring(0, 60)}…` : lead.notas;
+        detailsCell.append(line2);
       }
       row.append(detailsCell);
 
       const statusCell = document.createElement("td");
       const status = document.createElement("span");
-      const isKnownStatus = Object.prototype.hasOwnProperty.call(statusLabels, lead.estado);
-      status.className = `lead-status${isKnownStatus ? ` ${lead.estado}` : ""}`;
-      status.textContent = isKnownStatus ? statusLabels[lead.estado] : String(lead.estado ?? "Sin estado");
+      status.className = `lead-status ${lead.estado || "nuevo"}`;
+      status.textContent = statusLabels[lead.estado] ?? String(lead.estado ?? "Sin estado");
       statusCell.append(status);
       row.append(statusCell);
 
       const actionsCell = document.createElement("td");
       actionsCell.className = "admin-table-actions";
-      const viewButton = createLeadActionButton("btn-lead-view", "Ver detalles", "eye");
-      viewButton.addEventListener("click", () => mostrarDetalleLead(lead));
-      actionsCell.append(viewButton);
 
       if (lead.estado === "nuevo" || lead.estado === "contactado") {
-        const isNewLead = lead.estado === "nuevo";
-        const button = createLeadActionButton(
-          isNewLead ? "btn-lead-contactado" : "btn-lead-cerrado",
-          isNewLead ? "Marcar como contactado" : "Marcar como cerrado",
-          isNewLead ? "check" : "lock",
+        const button = createActionButton(
+          lead.estado === "nuevo" ? "btn-lead-contactado" : "btn-lead-cerrado",
+          lead.estado === "nuevo" ? "Marcar como contactado" : "Marcar como cerrado",
+          "check"
         );
         button.dataset.leadId = String(lead.id);
         actionsCell.append(button);
@@ -370,108 +738,17 @@ const cargarTablaLeads = async (filtroEstado = "") => {
         whatsapp.target = "_blank";
         whatsapp.rel = "noopener noreferrer";
         whatsapp.setAttribute("aria-label", "Abrir WhatsApp");
-        whatsapp.title = "Abrir WhatsApp";
-        whatsapp.append(createLeadIcon("whatsapp"));
+        whatsapp.setAttribute("title", "Abrir WhatsApp");
+        whatsapp.append(createIcon("whatsapp"));
         actionsCell.append(whatsapp);
       }
+
       row.append(actionsCell);
       leadsTableBody.append(row);
     });
   } catch (error) {
     console.error("No se pudieron cargar los leads.", error);
     showMessage("No se pudieron cargar los leads.");
-  }
-};
-
-const exportarLeadsPDF = async () => {
-  if (exportLeadsButton) exportLeadsButton.disabled = true;
-
-  try {
-    const jsPDF = window.jspdf?.jsPDF;
-    if (!jsPDF) throw new Error("No se pudo cargar jsPDF.");
-
-    const filtroEstado = leadStatusFilter?.value ?? "";
-    let query = supabaseClient
-      .from("leads")
-      .select("creado_en, nombre, telefono, servicio, zona, horario, estado")
-      .order("creado_en", { ascending: false });
-    if (filtroEstado) query = query.eq("estado", filtroEstado);
-
-    const { data, error } = await query;
-    if (error) throw error;
-    if (!Array.isArray(data)) throw new Error("La respuesta de leads no es válida.");
-
-    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-    const today = new Date();
-    const fileDate = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, "0"),
-      String(today.getDate()).padStart(2, "0"),
-    ].join("-");
-    const statusLabels = { nuevo: "Nuevo", contactado: "Contactado", cerrado: "Cerrado" };
-    const headers = ["Fecha", "Nombre", "Teléfono", "Servicio", "Zona", "Horario", "Estado"];
-    const columnWidths = [24, 42, 33, 50, 37, 37, 50];
-    const margin = 12;
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    let y = 30;
-
-    pdf.setFontSize(16);
-    pdf.text(`Leads de BlackBird - ${today.toLocaleDateString("es-BO")}`, margin, 14);
-    pdf.setFontSize(10);
-    pdf.text(`Filtro: ${filtroEstado || "Todos"}`, margin, 22);
-
-    const drawHeader = () => {
-      let x = margin;
-      pdf.setFontSize(8);
-      pdf.setFont("helvetica", "bold");
-      headers.forEach((header, index) => {
-        pdf.setFillColor(224, 230, 235);
-        pdf.rect(x, y, columnWidths[index], 8, "FD");
-        pdf.text(header, x + 2, y + 5.5);
-        x += columnWidths[index];
-      });
-      y += 8;
-      pdf.setFont("helvetica", "normal");
-    };
-
-    drawHeader();
-    const rows = data.length
-      ? data.map((lead) => [
-        lead.creado_en ? new Date(lead.creado_en).toLocaleString("es-BO") : "—",
-        String(lead.nombre ?? "—"),
-        String(lead.telefono ?? "—"),
-        String(lead.servicio ?? "—"),
-        String(lead.zona ?? "—"),
-        String(lead.horario ?? "—"),
-        statusLabels[lead.estado] ?? String(lead.estado ?? "Sin estado"),
-      ])
-      : [["Sin leads para este filtro", "", "", "", "", "", ""]];
-
-    rows.forEach((row) => {
-      const lines = row.map((value, index) => pdf.splitTextToSize(value, columnWidths[index] - 4));
-      const rowHeight = Math.max(8, ...lines.map((cellLines) => cellLines.length * 3.5 + 3));
-      if (y + rowHeight > pageHeight - margin) {
-        pdf.addPage();
-        y = margin;
-        drawHeader();
-      }
-
-      let x = margin;
-      lines.forEach((cellLines, index) => {
-        pdf.rect(x, y, columnWidths[index], rowHeight);
-        pdf.text(cellLines, x + 2, y + 4);
-        x += columnWidths[index];
-      });
-      y += rowHeight;
-    });
-
-    pdf.save(`leads-blackbird-${fileDate}.pdf`);
-    mostrarToast("PDF exportado correctamente.", "success");
-  } catch (error) {
-    console.error("No se pudieron exportar los leads a PDF.", error);
-    mostrarToast(`No se pudo exportar el PDF: ${error.message}`, "error");
-  } finally {
-    if (exportLeadsButton) exportLeadsButton.disabled = false;
   }
 };
 
@@ -503,165 +780,26 @@ if (leadStatusFilter) {
   leadStatusFilter.addEventListener("change", () => cargarTablaLeads(leadStatusFilter.value));
 }
 
-if (exportLeadsButton) {
-  exportLeadsButton.addEventListener("click", exportarLeadsPDF);
-}
+// ==========================================================
+// INICIALIZACIÓN DEL DASHBOARD (sin race condition)
+// ==========================================================
+(async () => {
+  if (!document.querySelector(".dashboard-page")) return;
 
-if (newServiceButton && serviceForm) {
-  newServiceButton.addEventListener("click", () => {
-    resetServiceForm();
-    setServiceFormVisible(true);
-    document.querySelector("#serv-titulo").focus();
-  });
-}
-
-if (cancelServiceButton) {
-  cancelServiceButton.addEventListener("click", () => {
-    resetServiceForm();
-    setServiceFormVisible(false);
-  });
-}
-
-if (serviceForm) {
-  serviceForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const submitButton = serviceForm.querySelector('button[type="submit"]');
-    const id = serviceIdInput.value.trim();
-    const imageFileInput = document.querySelector("#serv-imagen-file");
-    const imageFile = imageFileInput.files[0];
-    submitButton.disabled = true;
-
-    try {
-      let imageUrl = document.querySelector("#serv-imagen-url-actual").value.trim() || null;
-      if (imageFile) {
-        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-        if (!allowedTypes.includes(imageFile.type)) {
-          throw new Error("Formato no válido. Usa una imagen JPG, PNG o WEBP.");
-        }
-        if (imageFile.size > 2 * 1024 * 1024) {
-          throw new Error("La imagen supera el tamaño máximo de 2 MB.");
-        }
-
-        const uniqueId = globalThis.crypto?.randomUUID?.()
-          ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        const safeFileName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "imagen";
-        const uniqueFileName = `${Date.now()}-${uniqueId}-${safeFileName}`;
-        const { data: uploadedFile, error: uploadError } = await supabaseClient
-          .storage
-          .from("imagenes-servicios")
-          .upload(uniqueFileName, imageFile, { contentType: imageFile.type, upsert: false });
-        if (uploadError) throw uploadError;
-
-        const { data: publicUrlData } = supabaseClient
-          .storage
-          .from("imagenes-servicios")
-          .getPublicUrl(uploadedFile.path);
-        imageUrl = publicUrlData.publicUrl;
-      }
-
-      const service = {
-        titulo: document.querySelector("#serv-titulo").value.trim(),
-        descripcion_corta: document.querySelector("#serv-desc-corta").value.trim(),
-        descripcion_larga: document.querySelector("#serv-desc-larga").value.trim(),
-        imagen_url: imageUrl
-      };
-      const result = id
-        ? await supabaseClient.from("servicios").update(service).eq("id", id).select("id").single()
-        : await supabaseClient.from("servicios").insert([{ ...service, activo: true }]);
-      if (result.error) throw result.error;
-
-      resetServiceForm();
-      setServiceFormVisible(false);
-      await cargarTablaServicios();
-      mostrarToast(id ? "Servicio actualizado" : "Servicio guardado", "success");
-    } catch (error) {
-      console.error("No se pudo guardar el servicio.", error);
-      mostrarToast(`No se pudo guardar el servicio: ${error.message}`, "error");
-    } finally {
-      submitButton.disabled = false;
-    }
-  });
-}
-
-if (serviceTableBody) {
-  serviceTableBody.addEventListener("click", async (event) => {
-    const button = event.target.closest("button[data-id]");
-    if (!button || !serviceTableBody.contains(button)) return;
-    const id = button.dataset.id;
-
-    if (button.classList.contains("btn-toggle-status")) {
-      const isActive = button.dataset.active === "true";
-      button.disabled = true;
-      try {
-        const { error } = await supabaseClient
-          .from("servicios")
-          .update({ activo: !isActive })
-          .eq("id", id);
-        if (error) throw error;
-        await cargarTablaServicios();
-      } catch (error) {
-        console.error("No se pudo cambiar el estado del servicio.", error);
-        mostrarToast(`No se pudo cambiar el estado del servicio: ${error.message}`, "error");
-      } finally {
-        button.disabled = false;
-      }
+  try {
+    const { data, error } = await supabaseClient.auth.getUser();
+    if (error || !data.user) {
+      window.location.replace("admin.html");
       return;
     }
 
-    if (button.classList.contains("btn-edit")) {
-      button.disabled = true;
-      try {
-        const { data, error } = await supabaseClient
-          .from("servicios")
-          .select("*")
-          .eq("id", id)
-          .single();
-        if (error) throw error;
+    document.documentElement.classList.add("auth-ready");
 
-        serviceIdInput.value = String(data.id);
-        document.querySelector("#serv-titulo").value = data.titulo ?? "";
-        document.querySelector("#serv-desc-corta").value = data.descripcion_corta ?? "";
-        document.querySelector("#serv-desc-larga").value = data.descripcion_larga ?? "";
-        document.querySelector("#serv-imagen-file").value = "";
-        document.querySelector("#serv-imagen-url-actual").value = data.imagen_url ?? "";
-        serviceForm.querySelector('button[type="submit"]').textContent = "Actualizar Servicio";
-        setServiceFormVisible(true);
-        document.querySelector("#serv-titulo").focus();
-      } catch (error) {
-        console.error("No se pudo cargar el servicio para editarlo.", error);
-        mostrarToast(`No se pudo cargar el servicio: ${error.message}`, "error");
-      } finally {
-        button.disabled = false;
-      }
-    }
-  });
-}
-
-if (document.querySelector(".dashboard-page")) {
-  const cargarDashboard = () => {
     cargarTablaServicios();
+    cargarTablaClientes();
     cargarTablaLeads();
-  };
-  if (document.documentElement.classList.contains("auth-ready")) {
-    cargarDashboard();
-  } else {
-    document.addEventListener("admin-auth-ready", cargarDashboard, { once: true });
+  } catch (error) {
+    console.error("No se pudo verificar la sesión.", error);
+    window.location.replace("admin.html");
   }
-}
-
-const logoutButton = document.querySelector("#btn-logout");
-if (logoutButton) {
-  logoutButton.addEventListener("click", async () => {
-    logoutButton.disabled = true;
-    try {
-      const { error } = await supabaseClient.auth.signOut({ scope: "local" });
-      if (error) throw error;
-      localStorage.removeItem("admin_logged_in");
-      window.location.replace("admin.html");
-    } catch (error) {
-      console.error("No se pudo cerrar la sesión.", error);
-      mostrarToast("No se pudo cerrar la sesión. Intenta de nuevo.", "error");
-      logoutButton.disabled = false;
-    }
-  });
-}
+})();

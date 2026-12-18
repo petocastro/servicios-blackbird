@@ -76,6 +76,33 @@
           </form>
         </div>
       </section>
+      <section id="clientes" class="dashboard-panel" aria-labelledby="clientes-title">
+        <h2 id="clientes-title">Clientes</h2>
+        <button id="btn-nuevo-cliente" class="button button-primary" type="button">+ Nuevo Cliente</button>
+        <div class="admin-table-wrap">
+          <table id="tabla-clientes" class="admin-table clients-table">
+            <thead>
+              <tr><th>Nombre</th><th>Logo</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="tabla-clientes-body"></tbody>
+          </table>
+        </div>
+        <div id="contenedor-form-cliente" style="display: none;">
+          <form id="form-cliente" class="dashboard-form">
+            <input type="hidden" id="cli-id" value="">
+            <label for="cli-nombre">Nombre</label>
+            <input type="text" id="cli-nombre" name="nombre" placeholder="Nombre del cliente" required>
+            <label for="cli-logo-file">Logo (opcional)</label>
+            <input type="file" id="cli-logo-file" accept="image/png, image/jpeg, image/jpg, image/webp">
+            <small style="display:block; margin-bottom: 10px; color: gray;">Formatos permitidos: JPG, PNG, WEBP. Máx 2MB.</small>
+            <input type="hidden" id="cli-logo-url-actual" value="">
+            <div class="service-form-actions">
+              <button class="button button-primary" type="submit">Guardar Cliente</button>
+              <button id="btn-cancelar-cliente" class="button btn-cancel" type="button">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </section>
       <section id="leads" class="dashboard-panel" aria-labelledby="leads-title">
         <h2 id="leads-title">Leads capturados por Kira</h2>
         <div style="margin-bottom: 1rem;">

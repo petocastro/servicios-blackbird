@@ -303,7 +303,57 @@ const chatHistory = [];
     }
   };
 
+  const cargarClientes = async () => {
+    const track = document.querySelector(".clientes-track");
+    const section = track?.closest("section");
+    if (!track || !section) return;
+
+    try {
+      const clientes = await consultarSupabase(
+        "clientes?select=*&activo=eq.true&order=id.asc"
+      );
+      if (!Array.isArray(clientes)) {
+        throw new Error("La respuesta de clientes no es válida.");
+      }
+
+      track.replaceChildren();
+      if (!clientes.length) {
+        section.hidden = true;
+        return;
+      }
+
+      section.hidden = false;
+      clientes.forEach((cliente) => {
+        const card = document.createElement("div");
+        card.className = "cliente-logo";
+
+        const image = document.createElement("img");
+        const logoUrl = safeImageUrl(cliente.logo_url);
+        if (logoUrl) image.src = logoUrl;
+        image.alt = String(cliente.nombre ?? "");
+        image.loading = "lazy";
+        card.append(image);
+        track.append(card);
+      });
+
+      Array.from(track.children).forEach((card) => {
+        const duplicate = card.cloneNode(true);
+        duplicate.setAttribute("aria-hidden", "true");
+        track.append(duplicate);
+      });
+    } catch (error) {
+      console.error("No se pudieron cargar los clientes de Supabase.", error);
+      track.replaceChildren();
+      track.style.animation = "none";
+      const message = document.createElement("p");
+      message.setAttribute("role", "status");
+      message.textContent = "No se pudieron cargar los clientes.";
+      track.append(message);
+    }
+  };
+
   document.querySelector("#current-year").textContent = new Date().getFullYear();
   cargarServicios();
   cargarDetalleServicio();
+  cargarClientes();
 })();
