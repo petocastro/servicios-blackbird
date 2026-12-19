@@ -1,4 +1,4 @@
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabaseClient;
 
 // ==========================================================
 // ELEMENTOS DEL DOM
@@ -43,6 +43,18 @@ const socialActiveInput = document.querySelector("#red-activo");
 const newSocialButton = document.querySelector("#btn-nueva-red");
 const cancelSocialButton = document.querySelector("#btn-cancelar-red");
 
+const menuTableBody = document.querySelector("#tabla-menu-body");
+const menuForm = document.querySelector("#form-menu");
+const menuFormContainer = document.querySelector("#contenedor-form-menu");
+const menuIdInput = document.querySelector("#menu-id");
+const menuLabelInput = document.querySelector("#menu-label");
+const menuUrlInput = document.querySelector("#menu-url");
+const menuOrderInput = document.querySelector("#menu-orden");
+const menuCtaInput = document.querySelector("#menu-cta");
+const menuActiveInput = document.querySelector("#menu-activo");
+const newMenuButton = document.querySelector("#btn-nuevo-menu");
+const cancelMenuButton = document.querySelector("#btn-cancelar-menu");
+
 const resenasTableBody = document.querySelector("#tabla-resenas-body");
 const resenaForm = document.querySelector("#form-resena");
 const resenaFormContainer = document.querySelector("#contenedor-form-resena");
@@ -56,6 +68,21 @@ const resenaDestacadoInput = document.querySelector("#resena-destacado");
 const resenaActivoInput = document.querySelector("#resena-activo");
 const newResenaButton = document.querySelector("#btn-nueva-resena");
 const cancelResenaButton = document.querySelector("#btn-cancelar-resena");
+
+const configForm = document.querySelector("#form-configuracion");
+const configPalettePreset = document.querySelector("#cfg-preset-paleta");
+const configTabs = document.querySelectorAll("#configuracion .config-tab");
+const configTabPanels = document.querySelectorAll("#configuracion .config-tab-panel");
+const faqTableBody = document.querySelector("#tabla-faqs-body");
+const faqForm = document.querySelector("#form-faq");
+const faqFormContainer = document.querySelector("#contenedor-form-faq");
+const faqIdInput = document.querySelector("#faq-id");
+const faqQuestionInput = document.querySelector("#faq-pregunta");
+const faqAnswerInput = document.querySelector("#faq-respuesta");
+const faqOrderInput = document.querySelector("#faq-orden");
+const faqActiveInput = document.querySelector("#faq-activo");
+const newFaqButton = document.querySelector("#btn-nueva-faq");
+const cancelFaqButton = document.querySelector("#btn-cancelar-faq");
 
 const logoutButton = document.querySelector("#btn-logout");
 
@@ -121,6 +148,84 @@ function safeImageUrl(url) {
     return null;
   }
 }
+
+const imageResizeRules = {
+  "cfg-logo-file": { maxWidth: 400, maxHeight: 400, mode: "contain", format: "image/png", quality: 0.85 },
+  "cfg-logo-footer-file": { maxWidth: 600, maxHeight: 600, mode: "contain", format: "image/png", quality: 0.85 },
+  "cfg-favicon-file": { maxWidth: 512, maxHeight: 512, mode: "cover", format: "image/png", quality: 1 },
+  "cfg-nosotros-foto-file": { maxWidth: 1200, maxHeight: 800, mode: "contain", format: "image/webp", quality: 0.8 },
+  "cfg-hero-poster-file": { maxWidth: 1200, maxHeight: 800, mode: "cover", format: "image/webp", quality: 0.8 },
+  "cfg-hero-carrusel-files": { maxWidth: 1200, maxHeight: 800, mode: "cover", format: "image/webp", quality: 0.8 },
+  "cfg-hero-imagen-file": { maxWidth: 1920, maxHeight: 1080, mode: "cover", format: "image/webp", quality: 0.8 },
+  "serv-imagen-file": { maxWidth: 800, maxHeight: 600, mode: "cover", format: "image/webp", quality: 0.8 },
+  "cli-logo-file": { maxWidth: 400, maxHeight: 200, mode: "contain", format: "image/png", quality: 0.85 },
+};
+
+const resizeImage = async (file, options) => {
+  const { maxWidth, maxHeight, mode, format, quality = 0.85 } = options;
+  if (!(maxWidth > 0) || !(maxHeight > 0) || !["contain", "cover"].includes(mode)) {
+    throw new Error("Las opciones de redimensionado no son válidas.");
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const loadedImage = new Image();
+      loadedImage.addEventListener("load", () => resolve(loadedImage), { once: true });
+      loadedImage.addEventListener("error", () => reject(new Error("No se pudo cargar la imagen.")), { once: true });
+      loadedImage.src = objectUrl;
+    });
+
+    const sourceWidth = image.naturalWidth;
+    const sourceHeight = image.naturalHeight;
+    if (!sourceWidth || !sourceHeight) throw new Error("La imagen no tiene dimensiones válidas.");
+
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("No se pudo preparar el redimensionado de la imagen.");
+
+    if (mode === "contain") {
+      const scale = Math.min(maxWidth / sourceWidth, maxHeight / sourceHeight, 1);
+      canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+      canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    } else {
+      canvas.width = maxWidth;
+      canvas.height = maxHeight;
+      const scale = Math.max(maxWidth / sourceWidth, maxHeight / sourceHeight);
+      const drawWidth = sourceWidth * scale;
+      const drawHeight = sourceHeight * scale;
+      context.drawImage(
+        image,
+        (maxWidth - drawWidth) / 2,
+        (maxHeight - drawHeight) / 2,
+        drawWidth,
+        drawHeight
+      );
+    }
+
+    const toBlob = (outputFormat) => new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => blob ? resolve(blob) : reject(new Error(`No se pudo exportar la imagen como ${outputFormat}.`)),
+        outputFormat,
+        quality
+      );
+    });
+
+    try {
+      return await toBlob(format);
+    } catch (error) {
+      if (format !== "image/webp") throw error;
+      return toBlob("image/jpeg");
+    }
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+};
+
+const getImageExtension = (blob) => (
+  blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1]
+);
 
 // ==========================================================
 // TOASTS
@@ -325,13 +430,13 @@ if (serviceForm) {
         const uniqueId =
           globalThis.crypto?.randomUUID?.() ??
           `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        const safeFileName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "imagen";
-        const uniqueFileName = `${Date.now()}-${uniqueId}-${safeFileName}`;
+        const resizedImage = await resizeImage(imageFile, imageResizeRules["serv-imagen-file"]);
+        const uniqueFileName = `${Date.now()}-${uniqueId}.${getImageExtension(resizedImage)}`;
 
         const { data: uploadedFile, error: uploadError } = await supabaseClient
           .storage
           .from("imagenes-servicios")
-          .upload(uniqueFileName, imageFile, { contentType: imageFile.type, upsert: false });
+          .upload(uniqueFileName, resizedImage, { contentType: resizedImage.type, upsert: false });
         if (uploadError) throw uploadError;
 
         const { data: publicUrlData } = supabaseClient
@@ -562,13 +667,13 @@ if (clientForm) {
         const uniqueId =
           globalThis.crypto?.randomUUID?.() ??
           `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        const safeFileName = logoFile.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "logo";
-        const uniqueFileName = `${Date.now()}-${uniqueId}-${safeFileName}`;
+        const resizedLogo = await resizeImage(logoFile, imageResizeRules["cli-logo-file"]);
+        const uniqueFileName = `${Date.now()}-${uniqueId}.${getImageExtension(resizedLogo)}`;
 
         const { data: uploadedFile, error: uploadError } = await supabaseClient
           .storage
           .from("logos-clientes")
-          .upload(uniqueFileName, logoFile, { contentType: logoFile.type, upsert: false });
+          .upload(uniqueFileName, resizedLogo, { contentType: resizedLogo.type, upsert: false });
         if (uploadError) throw uploadError;
 
         const { data: publicUrlData } = supabaseClient
@@ -853,6 +958,412 @@ if (socialTableBody) {
       } catch (error) {
         console.error("No se pudo cargar la red social para editarla.", error);
         mostrarToast(`No se pudo cargar la red social: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+  });
+}
+
+// ==========================================================
+// MENÚ PRINCIPAL
+// ==========================================================
+const setMenuFormVisible = (visible) => {
+  if (menuFormContainer) {
+    menuFormContainer.style.display = visible ? "block" : "none";
+  }
+};
+
+const resetMenuForm = () => {
+  if (!menuForm) return;
+  menuForm.reset();
+  if (menuIdInput) menuIdInput.value = "";
+  if (menuActiveInput) menuActiveInput.value = "";
+  const submitButton = menuForm.querySelector('button[type="submit"]');
+  if (submitButton) submitButton.textContent = "Guardar";
+};
+
+const cargarTablaMenu = async () => {
+  if (!menuTableBody) return;
+
+  const showMessage = (message) => {
+    menuTableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.textContent = message;
+    row.append(cell);
+    menuTableBody.append(row);
+  };
+
+  showMessage("Cargando enlaces del menú...");
+  try {
+    const { data, error } = await supabaseClient
+      .from("menu_items")
+      .select("id, label, url, orden, es_cta, activo")
+      .order("orden", { ascending: true })
+      .order("id", { ascending: true });
+    if (error) throw error;
+    if (!Array.isArray(data)) {
+      throw new Error("La respuesta del menú no es válida.");
+    }
+
+    menuTableBody.replaceChildren();
+    if (!data.length) {
+      showMessage("No hay enlaces registrados.");
+      return;
+    }
+
+    data.forEach((item) => {
+      const row = document.createElement("tr");
+      const labelCell = document.createElement("td");
+      const urlCell = document.createElement("td");
+      const orderCell = document.createElement("td");
+      const statusCell = document.createElement("td");
+      const actionsCell = document.createElement("td");
+
+      labelCell.textContent = item.label ?? "";
+      urlCell.textContent = item.url ?? "";
+      orderCell.textContent = String(item.orden ?? 0);
+      statusCell.textContent = item.activo ? "Activo" : "Inactivo";
+      statusCell.className = item.activo ? "status-active" : "status-inactive";
+
+      const editButton = createActionButton("btn-edit", "Editar enlace del menú", "edit");
+      editButton.dataset.id = String(item.id);
+
+      const statusButton = createActionButton(
+        "btn-toggle-status",
+        item.activo ? "Desactivar enlace" : "Activar enlace",
+        item.activo ? "lock" : "check"
+      );
+      statusButton.dataset.id = String(item.id);
+      statusButton.dataset.active = String(Boolean(item.activo));
+
+      actionsCell.className = "admin-table-actions";
+      actionsCell.append(editButton, statusButton);
+      row.append(labelCell, urlCell, orderCell, statusCell, actionsCell);
+      menuTableBody.append(row);
+    });
+  } catch (error) {
+    console.error("No se pudo cargar el menú principal.", error);
+    showMessage("No se pudo cargar el menú principal.");
+  }
+};
+
+if (newMenuButton && menuForm) {
+  newMenuButton.addEventListener("click", () => {
+    resetMenuForm();
+    setMenuFormVisible(true);
+    menuLabelInput?.focus();
+  });
+}
+
+if (cancelMenuButton) {
+  cancelMenuButton.addEventListener("click", () => {
+    resetMenuForm();
+    setMenuFormVisible(false);
+  });
+}
+
+if (menuForm) {
+  menuForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submitButton = menuForm.querySelector('button[type="submit"]');
+    const id = menuIdInput.value.trim();
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+      const label = menuLabelInput.value.trim();
+      const url = menuUrlInput.value.trim();
+      const orderValue = menuOrderInput.value.trim();
+      const orden = orderValue === "" ? 0 : Number(orderValue);
+
+      if (!label) throw new Error("Ingresa una etiqueta para el enlace.");
+      if (!url.startsWith("#") && !url.startsWith("/") && !/^https?:\/\//i.test(url)) {
+        throw new Error("La URL debe ser un enlace interno, una ruta o comenzar con http:// o https://.");
+      }
+      if (!Number.isInteger(orden)) throw new Error("El orden debe ser un número entero.");
+
+      const menuItem = {
+        label,
+        url,
+        orden,
+        es_cta: menuCtaInput.checked,
+        activo: id ? menuActiveInput.value === "true" : true,
+      };
+
+      if (id) {
+        const { error } = await supabaseClient
+          .from("menu_items")
+          .update(menuItem)
+          .eq("id", id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabaseClient
+          .from("menu_items")
+          .insert([menuItem]);
+        if (error) throw error;
+      }
+
+      resetMenuForm();
+      setMenuFormVisible(false);
+      await cargarTablaMenu();
+      mostrarToast(id ? "Enlace actualizado" : "Enlace guardado", "success");
+    } catch (error) {
+      console.error("No se pudo guardar el enlace del menú.", error);
+      mostrarToast(`No se pudo guardar el enlace: ${error.message}`, "error");
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+}
+
+if (menuTableBody) {
+  menuTableBody.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-id]");
+    if (!button || !menuTableBody.contains(button)) return;
+    const id = button.dataset.id;
+
+    if (button.classList.contains("btn-toggle-status")) {
+      const isActive = button.dataset.active === "true";
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient
+          .from("menu_items")
+          .update({ activo: !isActive })
+          .eq("id", id);
+        if (error) throw error;
+        await cargarTablaMenu();
+        mostrarToast(`Enlace ${isActive ? "desactivado" : "activado"}`, "success");
+      } catch (error) {
+        console.error("No se pudo cambiar el estado del enlace.", error);
+        mostrarToast(`No se pudo cambiar el estado: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
+    if (button.classList.contains("btn-edit")) {
+      button.disabled = true;
+      try {
+        const { data, error } = await supabaseClient
+          .from("menu_items")
+          .select("id, label, url, orden, es_cta, activo")
+          .eq("id", id)
+          .single();
+        if (error) throw error;
+
+        menuIdInput.value = String(data.id);
+        menuLabelInput.value = data.label ?? "";
+        menuUrlInput.value = data.url ?? "";
+        menuOrderInput.value = String(data.orden ?? 0);
+        menuCtaInput.checked = Boolean(data.es_cta);
+        menuActiveInput.value = String(Boolean(data.activo));
+        menuForm.querySelector('button[type="submit"]').textContent = "Actualizar";
+        setMenuFormVisible(true);
+        menuLabelInput.focus();
+      } catch (error) {
+        console.error("No se pudo cargar el enlace para editarlo.", error);
+        mostrarToast(`No se pudo cargar el enlace: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+  });
+}
+
+// ==========================================================
+// PREGUNTAS FRECUENTES
+// ==========================================================
+const setFaqFormVisible = (visible) => {
+  if (faqFormContainer) faqFormContainer.style.display = visible ? "block" : "none";
+};
+
+const resetFaqForm = () => {
+  if (!faqForm) return;
+  faqForm.reset();
+  faqIdInput.value = "";
+  faqActiveInput.value = "true";
+  const submitButton = faqForm.querySelector('button[type="submit"]');
+  if (submitButton) submitButton.textContent = "Guardar";
+};
+
+const cargarTablaFaqs = async () => {
+  if (!faqTableBody) return;
+
+  const showMessage = (message) => {
+    faqTableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.textContent = message;
+    row.append(cell);
+    faqTableBody.append(row);
+  };
+
+  showMessage("Cargando preguntas frecuentes...");
+  try {
+    const { data, error } = await supabaseClient
+      .from("faqs")
+      .select("id, pregunta, orden, activo")
+      .order("orden", { ascending: true })
+      .order("id", { ascending: true });
+    if (error) throw error;
+    if (!Array.isArray(data)) {
+      throw new Error("La respuesta de preguntas frecuentes no es válida.");
+    }
+
+    faqTableBody.replaceChildren();
+    if (!data.length) {
+      showMessage("No hay preguntas frecuentes registradas.");
+      return;
+    }
+
+    data.forEach((faq) => {
+      const row = document.createElement("tr");
+      const questionCell = document.createElement("td");
+      const orderCell = document.createElement("td");
+      const statusCell = document.createElement("td");
+      const actionsCell = document.createElement("td");
+
+      questionCell.textContent = faq.pregunta ?? "";
+      orderCell.textContent = String(faq.orden ?? 0);
+      statusCell.textContent = faq.activo ? "Activo" : "Inactivo";
+      statusCell.className = faq.activo ? "status-active" : "status-inactive";
+
+      const editButton = createActionButton("btn-edit", "Editar pregunta", "edit");
+      editButton.dataset.id = String(faq.id);
+      const statusButton = createActionButton(
+        "btn-toggle-status",
+        faq.activo ? "Desactivar pregunta" : "Activar pregunta",
+        faq.activo ? "lock" : "check"
+      );
+      statusButton.dataset.id = String(faq.id);
+      statusButton.dataset.active = String(Boolean(faq.activo));
+
+      actionsCell.className = "admin-table-actions";
+      actionsCell.append(editButton, statusButton);
+      row.append(questionCell, orderCell, statusCell, actionsCell);
+      faqTableBody.append(row);
+    });
+  } catch (error) {
+    console.error("No se pudieron cargar las preguntas frecuentes.", error);
+    showMessage("No se pudieron cargar las preguntas frecuentes.");
+  }
+};
+
+if (newFaqButton && faqForm) {
+  newFaqButton.addEventListener("click", () => {
+    resetFaqForm();
+    setFaqFormVisible(true);
+    faqQuestionInput.focus();
+  });
+}
+
+if (cancelFaqButton) {
+  cancelFaqButton.addEventListener("click", () => {
+    resetFaqForm();
+    setFaqFormVisible(false);
+  });
+}
+
+if (faqForm) {
+  faqForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submitButton = faqForm.querySelector('button[type="submit"]');
+    const id = faqIdInput.value.trim();
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+      const pregunta = faqQuestionInput.value.trim();
+      const respuesta = faqAnswerInput.value.trim();
+      const orderValue = faqOrderInput.value.trim();
+      const orden = orderValue === "" ? 0 : Number(orderValue);
+      if (!pregunta) throw new Error("Ingresa la pregunta.");
+      if (!respuesta) throw new Error("Ingresa la respuesta.");
+      if (!Number.isInteger(orden)) throw new Error("El orden debe ser un número entero.");
+
+      const faq = {
+        pregunta,
+        respuesta,
+        orden,
+        activo: id ? faqActiveInput.value === "true" : true,
+      };
+
+      if (id) {
+        const { error } = await supabaseClient
+          .from("faqs")
+          .update(faq)
+          .eq("id", id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabaseClient
+          .from("faqs")
+          .insert([faq]);
+        if (error) throw error;
+      }
+
+      resetFaqForm();
+      setFaqFormVisible(false);
+      await cargarTablaFaqs();
+      mostrarToast(id ? "Pregunta actualizada" : "Pregunta guardada", "success");
+    } catch (error) {
+      console.error("No se pudo guardar la pregunta frecuente.", error);
+      mostrarToast(`No se pudo guardar la pregunta: ${error.message}`, "error");
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+}
+
+if (faqTableBody) {
+  faqTableBody.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-id]");
+    if (!button || !faqTableBody.contains(button)) return;
+    const id = button.dataset.id;
+
+    if (button.classList.contains("btn-toggle-status")) {
+      const isActive = button.dataset.active === "true";
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient
+          .from("faqs")
+          .update({ activo: !isActive })
+          .eq("id", id);
+        if (error) throw error;
+        await cargarTablaFaqs();
+        mostrarToast(`Pregunta ${isActive ? "desactivada" : "activada"}`, "success");
+      } catch (error) {
+        console.error("No se pudo cambiar el estado de la pregunta.", error);
+        mostrarToast(`No se pudo cambiar el estado: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
+    if (button.classList.contains("btn-edit")) {
+      button.disabled = true;
+      try {
+        const { data, error } = await supabaseClient
+          .from("faqs")
+          .select("id, pregunta, respuesta, orden, activo")
+          .eq("id", id)
+          .single();
+        if (error) throw error;
+
+        faqIdInput.value = String(data.id);
+        faqQuestionInput.value = data.pregunta ?? "";
+        faqAnswerInput.value = data.respuesta ?? "";
+        faqOrderInput.value = String(data.orden ?? 0);
+        faqActiveInput.value = String(Boolean(data.activo));
+        faqForm.querySelector('button[type="submit"]').textContent = "Actualizar";
+        setFaqFormVisible(true);
+        faqQuestionInput.focus();
+      } catch (error) {
+        console.error("No se pudo cargar la pregunta para editarla.", error);
+        mostrarToast(`No se pudo cargar la pregunta: ${error.message}`, "error");
       } finally {
         button.disabled = false;
       }
@@ -1224,6 +1735,565 @@ if (leadStatusFilter) {
 }
 
 // ==========================================================
+// CONFIGURACIÓN DE MARCA
+// ==========================================================
+const configurationFields = [
+  ["nombre", "#cfg-nombre"],
+  ["eslogan", "#cfg-eslogan"],
+  ["actividad", "#cfg-actividad"],
+  ["telefono_fijo", "#cfg-telefono-fijo"],
+  ["telefono_movil", "#cfg-telefono-movil"],
+  ["whatsapp", "#cfg-whatsapp"],
+  ["email", "#cfg-email"],
+  ["direccion", "#cfg-direccion"],
+  ["ciudad", "#cfg-ciudad"],
+  ["pais", "#cfg-pais"],
+  ["horario", "#cfg-horario"],
+  ["color_primario", "#cfg-color-primario"],
+  ["color_acento", "#cfg-color-acento"],
+  ["color_fondo", "#cfg-color-fondo"],
+  ["border_radius", "#cfg-border-radius"],
+  ["logo_url", "#cfg-logo-url"],
+  ["logo_footer_url", "#cfg-logo-footer-url"],
+  ["favicon_url", "#cfg-favicon-url"],
+  ["navbar_brand_text", "#cfg-navbar-brand-text"],
+  ["hero_fondo_modo", "#cfg-hero-modo"],
+  ["hero_video_url", "#cfg-hero-video-url"],
+  ["hero_poster_url", "#cfg-hero-poster-url"],
+  ["hero_carrusel_urls", "#cfg-hero-carrusel-urls"],
+  ["hero_imagen_url", "#cfg-hero-imagen-url"],
+  ["hero_eyebrow", "#cfg-hero-eyebrow"],
+  ["hero_titulo", "#cfg-hero-titulo"],
+  ["hero_subtitulo", "#cfg-hero-subtitulo"],
+  ["hero_boton1_texto", "#cfg-hero-boton1-texto"],
+  ["hero_boton1_url", "#cfg-hero-boton1-url"],
+  ["hero_boton2_texto", "#cfg-hero-boton2-texto"],
+  ["hero_boton2_url", "#cfg-hero-boton2-url"],
+  ["hero_proof1", "#cfg-hero-proof1"],
+  ["hero_proof2", "#cfg-hero-proof2"],
+  ["nosotros_titulo", "#cfg-nosotros-titulo"],
+  ["nosotros_texto", "#cfg-nosotros-texto"],
+  ["nosotros_foto_url", "#cfg-nosotros-foto-url"],
+];
+
+const configurationColorVariables = {
+  color_primario: "--navy",
+  color_acento: "--gold",
+  color_fondo: "--paper",
+};
+
+const colorPresets = {
+  corporativo: {
+    color_primario: "#0D1B2A",
+    color_acento: "#C9A227",
+    color_fondo: "#F7F8F6",
+  },
+  verde: {
+    color_primario: "#111A16",
+    color_acento: "#2D8A5E",
+    color_fondo: "#F2F4F2",
+  },
+  calido: {
+    color_primario: "#4A2F24",
+    color_acento: "#B77945",
+    color_fondo: "#F7F0E3",
+  },
+  minimalista: {
+    color_primario: "#3E4656",
+    color_acento: "#5555A5",
+    color_fondo: "#F3F4F6",
+  },
+  burdeos: {
+    color_primario: "#4A1525",
+    color_acento: "#B08D57",
+    color_fondo: "#F8F3EC",
+  },
+};
+
+const configurationColorInputs = {
+  color_primario: "#cfg-color-primario",
+  color_acento: "#cfg-color-acento",
+  color_fondo: "#cfg-color-fondo",
+};
+
+const configurationColorOutputs = {
+  color_primario: "#cfg-color-primario-hex",
+  color_acento: "#cfg-color-acento-hex",
+  color_fondo: "#cfg-color-fondo-hex",
+};
+
+const configurationImageFields = [
+  {
+    fieldName: "cfg-logo-file",
+    column: "logo_url",
+    fileSelector: "#cfg-logo-file",
+    urlSelector: "#cfg-logo-url",
+    previewSelector: "#cfg-logo-preview",
+    detectPalette: true,
+  },
+  {
+    fieldName: "cfg-logo-footer-file",
+    column: "logo_footer_url",
+    fileSelector: "#cfg-logo-footer-file",
+    urlSelector: "#cfg-logo-footer-url",
+    previewSelector: "#cfg-logo-footer-preview",
+  },
+  {
+    fieldName: "cfg-favicon-file",
+    column: "favicon_url",
+    fileSelector: "#cfg-favicon-file",
+    urlSelector: "#cfg-favicon-url",
+    previewSelector: "#cfg-favicon-preview",
+  },
+  {
+    fieldName: "cfg-nosotros-foto-file",
+    column: "nosotros_foto_url",
+    fileSelector: "#cfg-nosotros-foto-file",
+    urlSelector: "#cfg-nosotros-foto-url",
+    previewSelector: "#cfg-nosotros-foto-preview",
+  },
+  {
+    fieldName: "cfg-hero-poster-file",
+    column: "hero_poster_url",
+    fileSelector: "#cfg-hero-poster-file",
+    urlSelector: "#cfg-hero-poster-url",
+    previewSelector: null,
+  },
+  {
+    fieldName: "cfg-hero-imagen-file",
+    column: "hero_imagen_url",
+    fileSelector: "#cfg-hero-imagen-file",
+    urlSelector: "#cfg-hero-imagen-url",
+    previewSelector: null,
+  },
+];
+
+let heroCarouselUrls = [];
+
+const parseHeroCarouselUrls = (value) => {
+  let urls = value;
+  if (typeof urls === "string") {
+    try {
+      urls = JSON.parse(urls || "[]");
+    } catch (error) {
+      console.error("No se pudieron leer las URLs del carrusel.", error);
+      return [];
+    }
+  }
+  if (!Array.isArray(urls)) {
+    if (urls != null && urls !== "") {
+      console.error("Las URLs guardadas del carrusel no tienen un formato válido.");
+    }
+    return [];
+  }
+  return urls.filter((url) => typeof url === "string" && safeImageUrl(url));
+};
+
+const renderHeroCarouselPreview = () => {
+  const preview = configForm?.querySelector("#cfg-hero-carrusel-preview");
+  if (!preview) return;
+
+  preview.replaceChildren();
+  heroCarouselUrls.forEach((url, index) => {
+    const safeUrl = safeImageUrl(url);
+    if (!safeUrl) return;
+
+    const item = document.createElement("div");
+    item.className = "config-carousel-item";
+    const image = document.createElement("img");
+    image.src = safeUrl;
+    image.alt = `Imagen ${index + 1} del carrusel`;
+    image.loading = "lazy";
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "config-carousel-remove";
+    removeButton.textContent = "×";
+    removeButton.setAttribute("aria-label", `Eliminar imagen ${index + 1} del carrusel`);
+    removeButton.addEventListener("click", () => {
+      heroCarouselUrls.splice(index, 1);
+      syncHeroCarouselUrls();
+    });
+    item.append(image, removeButton);
+    preview.append(item);
+  });
+};
+
+const syncHeroCarouselUrls = () => {
+  const urlsInput = configForm?.querySelector("#cfg-hero-carrusel-urls");
+  if (urlsInput) urlsInput.value = JSON.stringify(heroCarouselUrls);
+  renderHeroCarouselPreview();
+};
+
+const updateHeroModeBlocks = () => {
+  const modeSelect = configForm?.querySelector("#cfg-hero-modo");
+  if (!modeSelect) return;
+  if (!["video", "carrusel", "imagen"].includes(modeSelect.value)) {
+    modeSelect.value = "video";
+  }
+  ["video", "carrusel", "imagen"].forEach((mode) => {
+    const block = configForm.querySelector(`#cfg-hero-${mode}-block`);
+    if (block) block.hidden = modeSelect.value !== mode;
+  });
+};
+
+const applyConfigurationColor = (column, value) => {
+  const variable = configurationColorVariables[column];
+  if (variable && /^#[0-9a-f]{6}$/i.test(value)) {
+    document.documentElement.style.setProperty(variable, value);
+  }
+  const output = document.querySelector(configurationColorOutputs[column]);
+  if (output) output.textContent = value.toUpperCase();
+};
+
+const uploadConfigImage = async (file, fieldName) => {
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  const isHeroImage = fieldName.startsWith("cfg-hero-");
+  if (isHeroImage ? !file.type.startsWith("image/") : !allowedTypes.includes(file.type)) {
+    throw new Error(isHeroImage
+      ? "El archivo seleccionado no es una imagen válida."
+      : "Formato no válido. Usa una imagen JPG, PNG o WEBP.");
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    throw new Error("La imagen supera el tamaño máximo de 2 MB.");
+  }
+
+  const uniqueId = globalThis.crypto?.randomUUID?.()
+    ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const resizeOptions = imageResizeRules[fieldName];
+  if (!resizeOptions) throw new Error("No hay una regla de redimensionado para esta imagen.");
+  const resizedImage = await resizeImage(file, resizeOptions);
+  const fileName = `${fieldName}-${Date.now()}-${uniqueId}.${getImageExtension(resizedImage)}`;
+  const { data, error } = await supabaseClient
+    .storage
+    .from("marca-empresa")
+    .upload(fileName, resizedImage, { contentType: resizedImage.type, upsert: false });
+  if (error) throw error;
+
+  const { data: publicUrlData } = supabaseClient
+    .storage
+    .from("marca-empresa")
+    .getPublicUrl(data.path);
+  if (!publicUrlData?.publicUrl) {
+    throw new Error("No se pudo obtener la URL pública de la imagen.");
+  }
+  return publicUrlData.publicUrl;
+};
+
+const uploadHeroVideo = async (file) => {
+  const extensions = { "video/mp4": "mp4", "video/webm": "webm" };
+  const extension = extensions[file.type];
+  if (!extension) throw new Error("Formato no válido. Usa un video MP4 o WebM.");
+  if (file.size > 25 * 1024 * 1024) {
+    throw new Error("El video supera el tamaño máximo de 25 MB.");
+  }
+
+  const uniqueId = globalThis.crypto?.randomUUID?.()
+    ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const fileName = `hero-video-${Date.now()}-${uniqueId}.${extension}`;
+  const { data, error } = await supabaseClient
+    .storage
+    .from("marca-empresa")
+    .upload(fileName, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+
+  const { data: publicUrlData } = supabaseClient
+    .storage
+    .from("marca-empresa")
+    .getPublicUrl(data.path);
+  if (!publicUrlData?.publicUrl) {
+    throw new Error("No se pudo obtener la URL pública del video.");
+  }
+  return publicUrlData.publicUrl;
+};
+
+const setConfigImagePreview = (imageField, url) => {
+  if (!imageField.previewSelector) return;
+  const preview = configForm.querySelector(imageField.previewSelector);
+  if (!preview) return;
+  const safeUrl = safeImageUrl(url);
+  if (safeUrl) {
+    preview.src = safeUrl;
+    preview.hidden = false;
+  } else {
+    preview.removeAttribute("src");
+    preview.hidden = true;
+  }
+};
+
+const applyColorPreset = (presetName) => {
+  const preset = colorPresets[presetName];
+  if (!preset || !configForm) return;
+
+  Object.entries(preset).forEach(([column, value]) => {
+    const input = configForm.querySelector(configurationColorInputs[column]);
+    if (!input) return;
+    input.value = value;
+    applyConfigurationColor(column, value);
+  });
+};
+
+const readFileAsDataUrl = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    if (typeof reader.result === "string") resolve(reader.result);
+    else reject(new Error("No se pudo leer el archivo de imagen."));
+  }, { once: true });
+  reader.addEventListener("error", () => reject(new Error("No se pudo leer el archivo de imagen.")), { once: true });
+  reader.readAsDataURL(file);
+});
+
+const extractLogoPalette = (dataUrl) => new Promise((resolve, reject) => {
+  const image = new Image();
+  image.addEventListener("load", () => {
+    try {
+      if (typeof window.ColorThief !== "function") {
+        throw new Error("No se pudo cargar el detector de colores.");
+      }
+
+      const maxDimension = 200;
+      const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) throw new Error("No se pudo procesar la imagen del logo.");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      const palette = new window.ColorThief().getPalette(canvas, 8);
+      if (!Array.isArray(palette) || !palette.length) {
+        throw new Error("No se pudieron detectar colores en el logo.");
+      }
+
+      const luminance = ([red, green, blue]) => 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      const saturation = ([red, green, blue]) => {
+        const maximum = Math.max(red, green, blue);
+        const minimum = Math.min(red, green, blue);
+        return maximum === 0 ? 0 : (maximum - minimum) / maximum;
+      };
+      const toHex = (rgb) => `#${rgb.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
+      const darkest = [...palette].sort((a, b) => luminance(a) - luminance(b))[0];
+      const mostSaturated = [...palette].sort((a, b) => saturation(b) - saturation(a))[0];
+      const lightest = [...palette].sort((a, b) => luminance(b) - luminance(a))[0];
+
+      resolve({
+        color_primario: toHex(darkest),
+        color_acento: toHex(mostSaturated),
+        color_fondo: toHex(lightest),
+      });
+    } catch (error) {
+      reject(error);
+    }
+  }, { once: true });
+  image.addEventListener("error", () => reject(new Error("El archivo no es una imagen válida.")), { once: true });
+  image.src = dataUrl;
+});
+
+const cargarConfiguracion = async () => {
+  if (!configForm) return;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("configuracion")
+      .select("*")
+      .eq("id", 1)
+      .single();
+    if (error) throw error;
+    if (!data) throw new Error("No se encontró la configuración de marca.");
+
+    configurationFields.forEach(([column, selector]) => {
+      const field = configForm.querySelector(selector);
+      if (!field) return;
+
+      const value = data[column];
+      if (field.type === "color") {
+        const variable = configurationColorVariables[column];
+        const fallback = getComputedStyle(document.documentElement)
+          .getPropertyValue(variable)
+          .trim();
+        field.value = typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
+          ? value
+          : fallback;
+        applyConfigurationColor(column, field.value);
+      } else {
+        if (column === "border_radius") {
+          const allowedRadii = ["0", "4px", "8px", "16px", "999px"];
+          const savedRadius = String(value ?? "0");
+          field.value = allowedRadii.includes(savedRadius) ? savedRadius : "0";
+        } else if (column === "hero_carrusel_urls") {
+          heroCarouselUrls = parseHeroCarouselUrls(value);
+          field.value = JSON.stringify(heroCarouselUrls);
+        } else {
+          field.value = value == null ? "" : String(value);
+        }
+      }
+    });
+
+    configurationImageFields.forEach((imageField) => {
+      const urlInput = configForm.querySelector(imageField.urlSelector);
+      setConfigImagePreview(imageField, urlInput.value);
+    });
+    updateHeroModeBlocks();
+    renderHeroCarouselPreview();
+  } catch (error) {
+    console.error("No se pudo cargar la configuración de marca.", error);
+    mostrarToast(`No se pudo cargar la configuración: ${error.message}`, "error");
+  }
+};
+
+if (configForm) {
+  configTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const selectedTab = tab.dataset.tab;
+      configTabs.forEach((candidate) => {
+        const isActive = candidate.dataset.tab === selectedTab;
+        candidate.classList.toggle("active", isActive);
+        candidate.setAttribute("aria-selected", String(isActive));
+      });
+      configTabPanels.forEach((panel) => {
+        const isActive = panel.dataset.tab === selectedTab;
+        panel.classList.toggle("active", isActive);
+        panel.hidden = !isActive;
+      });
+      const configActions = configForm.querySelector(".config-actions");
+      if (configActions) {
+        configActions.hidden = ["faq", "menu", "redes"].includes(selectedTab);
+      }
+    });
+  });
+
+  const heroModeSelect = configForm.querySelector("#cfg-hero-modo");
+  const heroVideoFileInput = configForm.querySelector("#cfg-hero-video-file");
+  const heroVideoUrlInput = configForm.querySelector("#cfg-hero-video-url");
+  const heroCarouselFileInput = configForm.querySelector("#cfg-hero-carrusel-files");
+
+  updateHeroModeBlocks();
+  heroModeSelect?.addEventListener("change", updateHeroModeBlocks);
+
+  heroVideoFileInput?.addEventListener("change", async () => {
+    const file = heroVideoFileInput.files[0];
+    if (!file) return;
+    heroVideoFileInput.disabled = true;
+    try {
+      heroVideoUrlInput.value = await uploadHeroVideo(file);
+      mostrarToast("Video del Hero cargado", "success");
+    } catch (error) {
+      console.error("No se pudo cargar el video del Hero.", error);
+      mostrarToast(`No se pudo cargar el video: ${error.message}`, "error");
+    } finally {
+      heroVideoFileInput.disabled = false;
+      heroVideoFileInput.value = "";
+    }
+  });
+
+  heroCarouselFileInput?.addEventListener("change", async () => {
+    const files = Array.from(heroCarouselFileInput.files);
+    if (!files.length) return;
+    heroCarouselFileInput.disabled = true;
+    let uploadedCount = 0;
+    try {
+      for (const file of files) {
+        const url = await uploadConfigImage(file, "cfg-hero-carrusel-files");
+        heroCarouselUrls.push(url);
+        syncHeroCarouselUrls();
+        uploadedCount += 1;
+      }
+      mostrarToast(
+        uploadedCount === 1 ? "Imagen añadida al carrusel" : `${uploadedCount} imágenes añadidas al carrusel`,
+        "success"
+      );
+    } catch (error) {
+      console.error("No se pudo cargar una imagen del carrusel.", error);
+      mostrarToast(`No se pudo cargar una imagen: ${error.message}`, "error");
+    } finally {
+      heroCarouselFileInput.disabled = false;
+      heroCarouselFileInput.value = "";
+    }
+  });
+
+  configPalettePreset?.addEventListener("change", () => {
+    if (configPalettePreset.value !== "personalizada") {
+      applyColorPreset(configPalettePreset.value);
+    }
+  });
+
+  Object.entries(configurationColorVariables).forEach(([column]) => {
+    const input = configForm.querySelector(configurationColorInputs[column]);
+    input?.addEventListener("input", () => {
+      applyConfigurationColor(column, input.value);
+      if (configPalettePreset) configPalettePreset.value = "personalizada";
+    });
+  });
+
+  configForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submitButton = configForm.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+      const configuration = Object.fromEntries(
+        configurationFields.map(([column, selector]) => [
+          column,
+          configForm.querySelector(selector).value.trim(),
+        ])
+      );
+      const { error } = await supabaseClient
+        .from("configuracion")
+        .update(configuration)
+        .eq("id", 1);
+      if (error) throw error;
+
+      mostrarToast("Configuración guardada", "success");
+      await cargarConfiguracion();
+    } catch (error) {
+      console.error("No se pudo guardar la configuración de marca.", error);
+      mostrarToast(`No se pudo guardar la configuración: ${error.message}`, "error");
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+
+  configurationImageFields.forEach((imageField) => {
+    const fileInput = configForm.querySelector(imageField.fileSelector);
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      fileInput.disabled = true;
+
+      try {
+        const url = await uploadConfigImage(file, imageField.fieldName);
+        const urlInput = configForm.querySelector(imageField.urlSelector);
+        urlInput.value = url;
+        setConfigImagePreview(imageField, url);
+        mostrarToast("Imagen cargada", "success");
+
+        if (imageField.detectPalette) {
+          try {
+            const dataUrl = await readFileAsDataUrl(file);
+            const palette = await extractLogoPalette(dataUrl);
+            Object.entries(palette).forEach(([column, value]) => {
+              const input = configForm.querySelector(configurationColorInputs[column]);
+              if (!input) return;
+              input.value = value;
+              applyConfigurationColor(column, value);
+            });
+            if (configPalettePreset) configPalettePreset.value = "personalizada";
+          } catch (error) {
+            console.error("No se pudo detectar la paleta del logo.", error);
+            mostrarToast("El logo se cargó, pero no se pudo detectar su paleta.", "error");
+          }
+        }
+      } catch (error) {
+        console.error("No se pudo cargar la imagen de configuración.", error);
+        mostrarToast(`No se pudo cargar la imagen: ${error.message}`, "error");
+      } finally {
+        fileInput.disabled = false;
+        fileInput.value = "";
+      }
+    });
+  });
+}
+
+// ==========================================================
 // INICIALIZACIÓN DEL DASHBOARD (sin race condition)
 // ==========================================================
 (async () => {
@@ -1241,8 +2311,11 @@ if (leadStatusFilter) {
     cargarTablaServicios();
     cargarTablaClientes();
     cargarTablaRedes();
+    cargarTablaMenu();
     cargarTablaResenas();
+    cargarTablaFaqs();
     cargarTablaLeads();
+    cargarConfiguracion();
   } catch (error) {
     console.error("No se pudo verificar la sesión.", error);
     window.location.replace("admin.html");

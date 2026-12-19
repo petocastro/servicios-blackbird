@@ -15,22 +15,18 @@
   <header class="site-header" id="site-header">
     <div class="container nav-wrap">
       <a class="brand" href="../index.html#inicio" aria-label="BlackBird, volver al inicio">
-        <img src="../assets/img/logo-blackbird.png" alt="BlackBird Seguridad" class="logo-img">
-        <span class="brand-name nav-brand-name">BLACK BIRD</span>
+        <img src="../assets/img/logo-blackbird.png" alt="BlackBird Seguridad" class="logo-img" data-cfg="logo-url">
+        <span class="brand-name nav-brand-name" data-cfg="empresa_nombre">BLACK BIRD</span>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
-        <a href="../index.html#inicio">Inicio</a>
-        <a href="../index.html#servicios">Servicios</a>
-        <a href="../index.html#nosotros">Nosotros</a>
-        <a href="../index.html#contacto">Contacto</a>
+        <div id="nav-menu-items" class="nav-menu-items"></div>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Activar tema oscuro" title="Activar tema oscuro" aria-pressed="false">
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3-1.42-1.42"/></svg>
         </button>
-        <a class="nav-quote" href="../index.html#contacto">Solicitar cotización</a>
       </nav>
     </div>
   </header>
@@ -79,16 +75,16 @@
       <div class="footer-grid">
         <div>
           <a class="brand footer-brand" href="../index.html#inicio" aria-label="BlackBird, volver al inicio">
-            <img src="../assets/img/logo-blackbird.png" alt="BlackBird Seguridad" class="footer-logo-img">
-            <span class="brand-name">BlackBird</span>
+            <img src="../assets/img/logo-blackbird.png" alt="BlackBird Seguridad" class="footer-logo-img" data-cfg="logo-footer-url">
+            <span class="brand-name" data-cfg="empresa_nombre">BlackBird</span>
           </a>
           <p>Protección profesional para empresas, hogares y eventos en Santa Cruz, Bolivia.</p>
         </div>
         <div>
           <h2>Contacto</h2>
-          <p>Av. Santos Dumont, 3er. Anillo Externo, Barrio La Morita Calle Gumercindo Coronado No. 3045 - Santa Cruz de la Sierra</p>
-          <p>+591 3 331550 – 78458561</p>
-          <p>info@serviciosblackbird.com.bo</p>
+          <p><span data-cfg="direccion">Av. Santos Dumont, 3er. Anillo Externo, Barrio La Morita Calle Gumercindo Coronado No. 3045</span> - <span data-cfg="ciudad">Santa Cruz de la Sierra</span></p>
+          <p><span data-cfg="telefono-fijo">+591 3 331550</span> – <span data-cfg="telefono-movil">78458561</span></p>
+          <p><span data-cfg="email">info@serviciosblackbird.com.bo</span></p>
         </div>
         <div>
           <h2>Redes sociales</h2>
@@ -100,6 +96,12 @@
         <p>Santa Cruz, Bolivia</p>
         <p><a href="privacidad.html">Política de Privacidad</a></p>
         <p class="developer-credit">Desarrollado por Cristian N. Castro Terceros (CC3)</p>
+        <a href="admin.html" class="admin-access-icon" aria-label="Acceso al panel de administración" title="Acceso administrador">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+        </a>
       </div>
     </div>
   </footer>

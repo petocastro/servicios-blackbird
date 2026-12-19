@@ -8,14 +8,15 @@
   <link rel="stylesheet" href="../assets/css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
   <script src="../assets/js/supabase-config.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
 </head>
 <body class="dashboard-page">
   <script>
     (async () => {
       try {
-        const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        const { data, error } = await client.auth.getUser();
+        const { data, error } = await window.supabaseClient.auth.getUser();
         if (error || !data.user) {
           window.location.replace("admin.html");
           return;
@@ -34,10 +35,9 @@
       <nav class="dashboard-nav" aria-label="Administración">
         <a href="#servicios" aria-current="page">Servicios</a>
         <a href="#clientes">Clientes</a>
-        <a href="#noticias">Noticias</a>
-        <a href="#leads">Leads</a>
-        <a href="#redes">Redes Sociales</a>
         <a href="#resenas">Reseñas</a>
+        <a href="#leads">Leads</a>
+        <a href="#configuracion">Configuración</a>
       </nav>
       <button id="btn-logout" class="dashboard-logout" type="button">Cerrar Sesión</button>
     </aside>
@@ -136,33 +136,308 @@
           </table>
         </div>
       </section>
-      <section id="redes" class="dashboard-panel" aria-labelledby="redes-title">
-        <h2 id="redes-title">Redes Sociales</h2>
-        <button id="btn-nueva-red" class="button button-primary" type="button">+ Nueva Red Social</button>
-        <div class="admin-table-wrap">
-          <table id="tabla-redes" class="admin-table socials-table">
-            <thead>
-              <tr><th>Nombre</th><th>URL</th><th>Estado</th><th>Acciones</th></tr>
-            </thead>
-            <tbody id="tabla-redes-body"></tbody>
-          </table>
+      <section id="configuracion" class="dashboard-panel" aria-labelledby="configuracion-title">
+        <h2 id="configuracion-title">Configuración</h2>
+        <div class="config-tabs" role="tablist" aria-label="Secciones de configuración">
+          <button type="button" class="config-tab active" data-tab="datos" role="tab"
+            aria-selected="true" aria-controls="config-panel-datos">Datos de la empresa</button>
+          <button type="button" class="config-tab" data-tab="identidad" role="tab"
+            aria-selected="false" aria-controls="config-panel-identidad">Identidad visual</button>
+          <button type="button" class="config-tab" data-tab="hero" role="tab"
+            aria-selected="false" aria-controls="config-panel-hero">Hero / Portada</button>
+          <button type="button" class="config-tab" data-tab="nosotros" role="tab"
+            aria-selected="false" aria-controls="config-panel-nosotros">Nosotros</button>
+          <button type="button" id="config-tab-faq" class="config-tab" data-tab="faq" role="tab"
+            aria-selected="false" aria-controls="config-panel-faq">FAQ</button>
+          <button type="button" id="config-tab-menu" class="config-tab" data-tab="menu" role="tab"
+            aria-selected="false" aria-controls="config-panel-menu">Menú principal</button>
+          <button type="button" id="config-tab-redes" class="config-tab" data-tab="redes" role="tab"
+            aria-selected="false" aria-controls="config-panel-redes">Redes sociales</button>
         </div>
-        <div id="contenedor-form-red" style="display: none;">
-          <form id="form-red" class="dashboard-form">
-            <input type="hidden" id="red-id" value="">
-            <label for="red-nombre">Nombre</label>
-            <input type="text" id="red-nombre" placeholder="Nombre (ej. Instagram)" required>
-            <label for="red-url">URL</label>
-            <input type="text" id="red-url" placeholder="https://... o # si aún no tienes el link" required>
-            <label for="red-icono">Icono (opcional)</label>
-            <input type="text" id="red-icono" placeholder="Icono (ej. instagram, facebook, linkedin)">
-            <small>Escribe el nombre de la red para mostrar su icono automáticamente.</small>
-            <input type="hidden" id="red-activo" value="">
-            <div class="service-form-actions">
-              <button class="button button-primary" type="submit">Guardar</button>
-              <button id="btn-cancelar-red" class="button btn-cancel" type="button">Cancelar</button>
+        <form id="form-configuracion" class="dashboard-form">
+          <div id="config-panel-datos" class="config-tab-panel active" data-tab="datos"
+            role="tabpanel" aria-labelledby="config-tab-datos">
+            <div class="config-grid">
+              <div class="config-field">
+                <label for="cfg-nombre">Nombre de la empresa</label>
+                <input type="text" id="cfg-nombre">
+              </div>
+              <div class="config-field">
+                <label for="cfg-eslogan">Eslogan</label>
+                <input type="text" id="cfg-eslogan">
+              </div>
+              <div class="config-field config-field--full">
+                <label for="cfg-actividad">Actividad / Objeto de la empresa</label>
+                <textarea id="cfg-actividad" rows="3" placeholder="Ej. Empresa de servicios de seguridad privada..."></textarea>
+              </div>
+              <div class="config-field">
+                <label for="cfg-telefono-fijo">Teléfono fijo</label>
+                <input type="text" id="cfg-telefono-fijo">
+              </div>
+              <div class="config-field">
+                <label for="cfg-telefono-movil">Teléfono móvil</label>
+                <input type="text" id="cfg-telefono-movil">
+              </div>
+              <div class="config-field">
+                <label for="cfg-whatsapp">WhatsApp</label>
+                <input type="text" id="cfg-whatsapp">
+              </div>
+              <div class="config-field">
+                <label for="cfg-email">Email</label>
+                <input type="email" id="cfg-email">
+              </div>
+              <div class="config-field config-field--full">
+                <label for="cfg-direccion">Dirección</label>
+                <textarea id="cfg-direccion"></textarea>
+              </div>
+              <div class="config-field">
+                <label for="cfg-ciudad">Ciudad</label>
+                <input type="text" id="cfg-ciudad">
+              </div>
+              <div class="config-field">
+                <label for="cfg-pais">País</label>
+                <input type="text" id="cfg-pais">
+              </div>
+              <div class="config-field">
+                <label for="cfg-horario">Horario</label>
+                <input type="text" id="cfg-horario">
+              </div>
             </div>
-          </form>
+          </div>
+
+          <div id="config-panel-identidad" class="config-tab-panel" data-tab="identidad"
+            role="tabpanel" aria-labelledby="config-tab-identidad" hidden>
+            <div class="config-tab-fields">
+              <div class="config-image-field">
+                <label for="cfg-logo-file">Logo principal</label>
+                <input type="file" id="cfg-logo-file" accept="image/png, image/jpeg, image/webp">
+                <div class="config-image-preview">
+                  <img id="cfg-logo-preview" src="" alt="Vista previa del logo" hidden>
+                </div>
+                <input type="hidden" id="cfg-logo-url" value="">
+              </div>
+              <div class="config-image-field">
+                <label for="cfg-logo-footer-file">Logo del footer</label>
+                <input type="file" id="cfg-logo-footer-file" accept="image/png, image/jpeg, image/webp">
+                <div class="config-image-preview">
+                  <img id="cfg-logo-footer-preview" src="" alt="Vista previa del logo del footer" hidden>
+                </div>
+                <input type="hidden" id="cfg-logo-footer-url" value="">
+              </div>
+              <div class="config-image-field">
+                <label for="cfg-favicon-file">Favicon</label>
+                <input type="file" id="cfg-favicon-file" accept="image/png, image/jpeg, image/webp">
+                <div class="config-image-preview">
+                  <img id="cfg-favicon-preview" src="" alt="Vista previa del favicon" hidden>
+                </div>
+                <input type="hidden" id="cfg-favicon-url" value="">
+              </div>
+              <label for="cfg-navbar-brand-text">Texto al lado del logo</label>
+              <input type="text" id="cfg-navbar-brand-text">
+              <label for="cfg-preset-paleta">Paleta de colores</label>
+              <select id="cfg-preset-paleta">
+                <option value="personalizada" selected>Personalizada</option>
+                <option value="corporativo">Corporativo azul/dorado</option>
+                <option value="verde">Moderno verde/negro</option>
+                <option value="calido">Cálido marrón/crema</option>
+                <option value="minimalista">Minimalista gris/índigo</option>
+                <option value="burdeos">Elegante burdeos/oro</option>
+              </select>
+              <label for="cfg-border-radius">Redondeo de bordes</label>
+              <select id="cfg-border-radius">
+                <option value="0">Recto (sin redondeo)</option>
+                <option value="4px">Sutil (4px)</option>
+                <option value="8px">Redondeado (8px)</option>
+                <option value="16px">Muy redondeado (16px)</option>
+                <option value="999px">Pastilla (999px)</option>
+              </select>
+              <label for="cfg-color-primario">Color primario</label>
+              <input type="color" id="cfg-color-primario">
+              <small id="cfg-color-primario-hex" class="config-color-hex" aria-live="polite">#0D1B2A</small>
+              <label for="cfg-color-acento">Color acento</label>
+              <input type="color" id="cfg-color-acento">
+              <small id="cfg-color-acento-hex" class="config-color-hex" aria-live="polite">#C9A227</small>
+              <label for="cfg-color-fondo">Color fondo</label>
+              <input type="color" id="cfg-color-fondo">
+              <small id="cfg-color-fondo-hex" class="config-color-hex" aria-live="polite">#F7F8F6</small>
+            </div>
+          </div>
+
+          <div id="config-panel-hero" class="config-tab-panel" data-tab="hero"
+            role="tabpanel" aria-labelledby="config-tab-hero" hidden>
+            <div class="config-tab-fields">
+              <h3 class="config-section-title">Fondo</h3>
+              <label for="cfg-hero-modo">Modo de fondo</label>
+              <select id="cfg-hero-modo">
+                <option value="video">Video</option>
+                <option value="carrusel">Carrusel de imágenes</option>
+                <option value="imagen">Imagen estática</option>
+              </select>
+              <div id="cfg-hero-video-block" class="config-conditional-block">
+                <label for="cfg-hero-video-file">Video del Hero (MP4 o WebM, máximo 25 MB)</label>
+                <input type="file" id="cfg-hero-video-file" accept="video/mp4,video/webm">
+                <input type="hidden" id="cfg-hero-video-url" value="">
+                <label for="cfg-hero-poster-file">Poster o imagen de respaldo</label>
+                <input type="file" id="cfg-hero-poster-file" accept="image/*">
+                <input type="hidden" id="cfg-hero-poster-url" value="">
+              </div>
+              <div id="cfg-hero-carrusel-block" class="config-conditional-block" hidden>
+                <label for="cfg-hero-carrusel-files">Imágenes del carrusel</label>
+                <small class="config-help">Las imágenes se optimizan antes de subirlas.</small>
+                <input type="file" id="cfg-hero-carrusel-files" accept="image/*" multiple>
+                <div id="cfg-hero-carrusel-preview" class="config-carousel-preview"></div>
+                <input type="hidden" id="cfg-hero-carrusel-urls" value="[]">
+              </div>
+              <div id="cfg-hero-imagen-block" class="config-conditional-block" hidden>
+                <label for="cfg-hero-imagen-file">Imagen estática del Hero</label>
+                <input type="file" id="cfg-hero-imagen-file" accept="image/*">
+                <input type="hidden" id="cfg-hero-imagen-url" value="">
+              </div>
+              <h3 class="config-section-title">Textos y botones</h3>
+              <label for="cfg-hero-eyebrow">Texto superior (eyebrow)</label>
+              <input type="text" id="cfg-hero-eyebrow">
+              <label for="cfg-hero-titulo">Título del hero</label>
+              <input type="text" id="cfg-hero-titulo">
+              <label for="cfg-hero-subtitulo">Subtítulo del hero</label>
+              <textarea id="cfg-hero-subtitulo"></textarea>
+              <label for="cfg-hero-boton1-texto">Texto del botón 1</label>
+              <input type="text" id="cfg-hero-boton1-texto">
+              <label for="cfg-hero-boton1-url">URL del botón 1</label>
+              <input type="text" id="cfg-hero-boton1-url">
+              <label for="cfg-hero-boton2-texto">Texto del botón 2</label>
+              <input type="text" id="cfg-hero-boton2-texto">
+              <label for="cfg-hero-boton2-url">URL del botón 2</label>
+              <input type="text" id="cfg-hero-boton2-url">
+              <label for="cfg-hero-proof1">Punto de prueba 1</label>
+              <input type="text" id="cfg-hero-proof1">
+              <label for="cfg-hero-proof2">Punto de prueba 2</label>
+              <input type="text" id="cfg-hero-proof2">
+            </div>
+          </div>
+
+          <div id="config-panel-nosotros" class="config-tab-panel" data-tab="nosotros"
+            role="tabpanel" aria-labelledby="config-tab-nosotros" hidden>
+            <div class="config-tab-fields">
+              <label for="cfg-nosotros-titulo">Título de Nosotros</label>
+              <input type="text" id="cfg-nosotros-titulo">
+              <label for="cfg-nosotros-texto">Texto de Nosotros</label>
+              <textarea id="cfg-nosotros-texto"></textarea>
+              <div class="config-image-field">
+                <label for="cfg-nosotros-foto-file">Foto de la sección Nosotros</label>
+                <input type="file" id="cfg-nosotros-foto-file" accept="image/png, image/jpeg, image/webp">
+                <div class="config-image-preview">
+                  <img id="cfg-nosotros-foto-preview" src="" alt="Vista previa de la foto de Nosotros" hidden>
+                </div>
+                <input type="hidden" id="cfg-nosotros-foto-url" value="">
+              </div>
+            </div>
+          </div>
+
+          <div class="config-actions">
+            <button class="button button-primary" type="submit">Guardar cambios</button>
+          </div>
+        </form>
+        <div id="config-panel-faq" class="config-tab-panel" data-tab="faq"
+          role="tabpanel" aria-labelledby="config-tab-faq" hidden>
+          <div class="faq-header">
+            <h3>Preguntas frecuentes</h3>
+            <button id="btn-nueva-faq" class="button button-primary" type="button">+ Nueva pregunta</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table id="tabla-faqs" class="admin-table faqs-table">
+              <thead>
+                <tr><th>Pregunta</th><th>Orden</th><th>Estado</th><th>Acciones</th></tr>
+              </thead>
+              <tbody id="tabla-faqs-body"></tbody>
+            </table>
+          </div>
+          <div id="contenedor-form-faq" style="display: none;">
+            <form id="form-faq" class="dashboard-form">
+              <input type="hidden" id="faq-id" value="">
+              <label for="faq-pregunta">Pregunta</label>
+              <input type="text" id="faq-pregunta" name="pregunta"
+                placeholder="¿Cuánto cuesta el servicio?" required>
+              <label for="faq-respuesta">Respuesta</label>
+              <textarea id="faq-respuesta" name="respuesta"
+                placeholder="Respuesta detallada..." rows="4" required></textarea>
+              <label for="faq-orden">Orden</label>
+              <input type="number" id="faq-orden" name="orden" value="0" step="1">
+              <input type="hidden" id="faq-activo" value="true">
+              <div class="service-form-actions">
+                <button class="button button-primary" type="submit">Guardar</button>
+                <button id="btn-cancelar-faq" class="button btn-cancel" type="button">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div id="config-panel-menu" class="config-tab-panel" data-tab="menu"
+          role="tabpanel" aria-labelledby="config-tab-menu" hidden>
+          <h3>Menú principal</h3>
+          <button id="btn-nuevo-menu" class="button button-primary" type="button">+ Nuevo enlace</button>
+          <div class="admin-table-wrap">
+            <table id="tabla-menu" class="admin-table menu-table">
+              <thead>
+                <tr>
+                  <th>Etiqueta</th>
+                  <th>URL</th>
+                  <th>Orden</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-menu-body"></tbody>
+            </table>
+          </div>
+          <div id="contenedor-form-menu" style="display: none;">
+            <form id="form-menu" class="dashboard-form">
+              <input type="hidden" id="menu-id">
+              <label for="menu-label">Etiqueta</label>
+              <input type="text" id="menu-label" placeholder="Etiqueta (ej. Servicios)" required>
+              <label for="menu-url">URL</label>
+              <input type="text" id="menu-url" placeholder="URL (ej. #servicios o /pages/noticias.html)" required>
+              <label for="menu-orden">Orden</label>
+              <input type="number" id="menu-orden" placeholder="Orden (ej. 1, 2, 3)" value="0" step="1">
+              <div class="menu-cta-field">
+                <input type="checkbox" id="menu-cta">
+                <label for="menu-cta">Es botón de llamada a la acción (CTA)</label>
+              </div>
+              <input type="hidden" id="menu-activo">
+              <div class="service-form-actions">
+                <button class="button button-primary" type="submit">Guardar</button>
+                <button id="btn-cancelar-menu" class="button btn-cancel" type="button">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div id="config-panel-redes" class="config-tab-panel" data-tab="redes"
+          role="tabpanel" aria-labelledby="config-tab-redes" hidden>
+          <h3>Redes Sociales</h3>
+          <button id="btn-nueva-red" class="button button-primary" type="button">+ Nueva Red Social</button>
+          <div class="admin-table-wrap">
+            <table id="tabla-redes" class="admin-table socials-table">
+              <thead>
+                <tr><th>Nombre</th><th>URL</th><th>Estado</th><th>Acciones</th></tr>
+              </thead>
+              <tbody id="tabla-redes-body"></tbody>
+            </table>
+          </div>
+          <div id="contenedor-form-red" style="display: none;">
+            <form id="form-red" class="dashboard-form">
+              <input type="hidden" id="red-id" value="">
+              <label for="red-nombre">Nombre</label>
+              <input type="text" id="red-nombre" placeholder="Nombre (ej. Instagram)" required>
+              <label for="red-url">URL</label>
+              <input type="text" id="red-url" placeholder="https://... o # si aún no tienes el link" required>
+              <label for="red-icono">Icono (opcional)</label>
+              <input type="text" id="red-icono" placeholder="Icono (ej. instagram, facebook, linkedin)">
+              <small>Escribe el nombre de la red para mostrar su icono automáticamente.</small>
+              <input type="hidden" id="red-activo" value="">
+              <div class="service-form-actions">
+                <button class="button button-primary" type="submit">Guardar</button>
+                <button id="btn-cancelar-red" class="button btn-cancel" type="button">Cancelar</button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
       <section id="resenas" class="dashboard-panel" aria-labelledby="resenas-title">
