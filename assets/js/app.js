@@ -36,6 +36,59 @@ const socialIcons = {
   youtube: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.94 2C5.12 20 12 20 12 20s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>`,
 };
 
+const whyIcons = {
+  "user-check": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2m-9-8 2 2 4-4"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  "map-pin": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-3 2a15 15 0 0 0 5 5l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 6c0-1 1-2 2-2Z"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>`,
+};
+
+const defaultWhyItems = [
+  {
+    title: "Personal certificado",
+    text: "Equipo seleccionado y capacitado para ofrecer un trato profesional y una respuesta responsable.",
+    icon: "user-check",
+  },
+  {
+    title: "Cobertura 24/7",
+    text: "Atención y vigilancia planificadas para mantener la protección activa a toda hora.",
+    icon: "clock",
+  },
+  {
+    title: "Tecnología de monitoreo",
+    text: "Apoyamos la prevención y la detección de incidentes con soluciones tecnológicas adecuadas.",
+    icon: "eye",
+  },
+];
+
+function renderWhyItems(config = {}) {
+  defaultWhyItems.forEach((defaults, index) => {
+    const number = index + 1;
+    const container = document.getElementById(`why-item-${number}`);
+    if (!container) return;
+
+    const configuredValue = (field, fallback) => {
+      const value = config[`why_${field}_${number}`];
+      return typeof value === "string" && value.trim() ? value.trim() : fallback;
+    };
+    const title = configuredValue("title", defaults.title);
+    const text = configuredValue("text", defaults.text);
+    const iconName = configuredValue("icon", defaults.icon);
+    const icon = whyIcons[iconName] || whyIcons[defaults.icon];
+
+    container.innerHTML = `
+      <span class="why-icon" aria-hidden="true">${icon}</span>
+      <div><h3>${escapeHTML(title)}</h3><p>${escapeHTML(text)}</p></div>
+    `;
+  });
+}
+
 function getSocialIcon(icono) {
   if (!icono) return "";
   return socialIcons[icono.toLowerCase().trim()] || "";
@@ -87,6 +140,7 @@ function getSocialIcon(icono) {
   // CONFIGURACIÓN PÚBLICA
   // ========================================================================
   async function cargarConfiguracionPublica() {
+    renderWhyItems();
     if (!SUPABASE_URL_GLOBAL || !SUPABASE_KEY_GLOBAL) return;
     try {
       const res = await fetch(`${SUPABASE_URL_GLOBAL}/rest/v1/configuracion?id=eq.1&select=*`, {
@@ -96,6 +150,7 @@ function getSocialIcon(icono) {
       const data = await res.json();
       if (!Array.isArray(data) || !data.length) return;
       const cfg = data[0];
+      renderWhyItems(cfg);
 
       if (cfg.empresa_nombre) {
         document.title = `${cfg.empresa_nombre} | ${cfg.eslogan || ''}`.trim();
@@ -128,6 +183,48 @@ function getSocialIcon(icono) {
         "--radius",
         allowedRadii.includes(savedRadius) ? savedRadius : "0px"
       );
+
+      const getFontValue = value => (
+        typeof value === "string" && /^[a-z0-9 -]{1,80}$/i.test(value.trim())
+          ? value.trim()
+          : ""
+      );
+      const fontFamily = getFontValue(cfg.font_family);
+      const fontDisplay = getFontValue(cfg.font_display);
+      const systemFonts = new Set([
+        "system-ui", "ui-sans-serif", "ui-serif", "ui-monospace",
+        "sans-serif", "serif", "monospace", "cursive", "fantasy",
+        "arial", "helvetica", "georgia", "times new roman", "segoe ui",
+        "-apple-system", "blinkmacsystemfont",
+      ]);
+      const googleFonts = [...new Set([fontFamily, fontDisplay])]
+        .filter(font => font && !systemFonts.has(font.toLowerCase()));
+
+      if (googleFonts.length) {
+        const fontUrl = new URL("https://fonts.googleapis.com/css2");
+        googleFonts.forEach(font => {
+          fontUrl.searchParams.append("family", `${font}:wght@400;500;600;700`);
+        });
+        fontUrl.searchParams.set("display", "swap");
+
+        const fontLink = document.createElement("link");
+        fontLink.rel = "stylesheet";
+        fontLink.href = fontUrl.toString();
+        document.head.appendChild(fontLink);
+      }
+
+      if (fontFamily) {
+        document.documentElement.style.setProperty(
+          "--font-body",
+          `'${fontFamily}', system-ui, sans-serif`
+        );
+      }
+      if (fontDisplay) {
+        document.documentElement.style.setProperty(
+          "--font-display",
+          `'${fontDisplay}', serif`
+        );
+      }
 
       if (cfg.logo_url) {
         document.querySelectorAll('[data-cfg="logo-url"]').forEach(el => { if (el.tagName === "IMG") el.src = cfg.logo_url; });
@@ -225,7 +322,8 @@ function getSocialIcon(icono) {
   async function cargarMenu() {
     if (!SUPABASE_URL_GLOBAL || !SUPABASE_KEY_GLOBAL) return;
     const contenedor = document.querySelector("#nav-menu-items");
-    if (!contenedor) return;
+    const footerNav = document.querySelector("#footer-nav");
+    if (!contenedor && !footerNav) return;
     try {
       const res = await fetch(`${SUPABASE_URL_GLOBAL}/rest/v1/menu_items?select=*&activo=eq.true&order=orden.asc`, {
         headers: { apikey: SUPABASE_KEY_GLOBAL },
@@ -233,18 +331,23 @@ function getSocialIcon(icono) {
       if (!res.ok) return;
       const data = await res.json();
       if (!Array.isArray(data)) return;
-      contenedor.innerHTML = "";
-      data.forEach(item => {
-        const a = document.createElement("a");
-        a.textContent = item.label;
-        if (item.es_cta) a.className = "nav-quote";
-        let url = item.url || "#";
-        if (window.location.pathname.includes("/pages/") && url.startsWith("#")) {
-          url = `../index.html${url}`;
-        }
-        a.href = url;
-        contenedor.appendChild(a);
-      });
+      const renderMenu = (target, isFooter) => {
+        if (!target) return;
+        target.innerHTML = "";
+        data.forEach(item => {
+          const a = document.createElement("a");
+          a.textContent = item.label || "";
+          if (item.es_cta) a.className = isFooter ? "footer-cta" : "nav-quote";
+          let url = item.url || "#";
+          if (window.location.pathname.includes("/pages/") && url.startsWith("#")) {
+            url = `../index.html${url}`;
+          }
+          a.href = url;
+          target.appendChild(a);
+        });
+      };
+      renderMenu(contenedor, false);
+      renderMenu(footerNav, true);
     } catch (e) {
       console.warn("No se pudo cargar el menú:", e);
     }
@@ -278,7 +381,13 @@ function getSocialIcon(icono) {
             <div class="service-card-content">
               <h3>${escapeHTML(titulo)}</h3>
               <p>${escapeHTML(descripcion)}</p>
-              <a href="pages/servicio.html?id=${escapeHTML(encodeURIComponent(String(servicio.id)))}" class="service-card-link">Ver más →</a>
+              <a href="pages/servicio.html?id=${escapeHTML(encodeURIComponent(String(servicio.id)))}"
+                class="service-card-link" aria-label="Ver servicio: ${escapeHTML(titulo)}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+              </a>
             </div>
           </article>`);
       });
@@ -395,6 +504,121 @@ function getSocialIcon(icono) {
   }
 
   // ========================================================================
+  // DETALLE DEL SERVICIO
+  // ========================================================================
+  async function cargarServicioDetalle() {
+    const detalle = document.querySelector("#servicio-detalle");
+    if (!detalle) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    if (!id) {
+      window.location.href = "../index.html#servicios";
+      return;
+    }
+
+    const mostrarServicioNoEncontrado = () => {
+      detalle.innerHTML = `
+        <p class="eyebrow">Servicios BlackBird</p>
+        <h1 class="servicio-detalle-title" id="servicio-titulo">Servicio no encontrado</h1>
+        <p>El servicio que buscas no existe o no está disponible.</p>
+        <a href="../index.html#servicios" class="button button-primary">Volver a servicios</a>
+      `;
+    };
+
+    try {
+      if (!SUPABASE_URL_GLOBAL || !SUPABASE_KEY_GLOBAL) {
+        throw new Error("La configuración de Supabase no está disponible.");
+      }
+
+      const res = await fetch(
+        `${SUPABASE_URL_GLOBAL}/rest/v1/servicios?id=eq.${encodeURIComponent(id)}&select=*`,
+        { headers: { apikey: SUPABASE_KEY_GLOBAL } }
+      );
+      if (!res.ok) throw new Error(`La consulta del servicio falló (${res.status}).`);
+
+      const data = await res.json();
+      if (!Array.isArray(data) || !data.length) {
+        mostrarServicioNoEncontrado();
+        return;
+      }
+
+      const servicio = data[0];
+      const titulo = servicio.titulo || "";
+      const imageUrl = safeImageUrl(servicio.imagen_url);
+      const imageMarkup = imageUrl
+        ? `<div class="servicio-detalle-media">
+             <img class="servicio-detalle-img" src="${escapeHTML(imageUrl)}"
+               alt="${escapeHTML(titulo)}">
+           </div>`
+        : "";
+
+      detalle.innerHTML = `
+        <div class="servicio-detalle-layout${imageUrl ? "" : " servicio-detalle-layout--sin-imagen"}">
+          ${imageMarkup}
+          <div class="servicio-detalle-content">
+            <p class="eyebrow">Servicios BlackBird</p>
+            <h1 class="servicio-detalle-title" id="servicio-titulo">${escapeHTML(titulo)}</h1>
+            <p class="servicio-detalle-desc">${escapeHTML(servicio.descripcion_larga || "")}</p>
+            <div class="servicio-detalle-actions">
+              <a href="../index.html#contacto" class="btn-icon-action btn-primary"
+                aria-label="Solicitar cotización" title="Solicitar cotización">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"/>
+                  <path d="m3 7 9 6 9-6"/>
+                </svg>
+              </a>
+              <a href="../index.html#servicios" class="btn-icon-action btn-ghost"
+                aria-label="Volver a servicios" title="Volver a servicios">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m12 19-7-7 7-7"/>
+                  <path d="M5 12h14"/>
+                </svg>
+              </a>
+              <button id="btn-compartir" class="btn-icon-action btn-ghost" type="button"
+                aria-label="Compartir" title="Compartir">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3"/>
+                  <circle cx="6" cy="12" r="3"/>
+                  <circle cx="18" cy="19" r="3"/>
+                  <path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      detalle.querySelector("#btn-compartir").addEventListener("click", async () => {
+        const shareData = { title: titulo || document.title, url: window.location.href };
+        if (navigator.share) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (error) {
+            if (error.name === "AbortError") return;
+            console.warn("No se pudo compartir el servicio:", error);
+          }
+        }
+
+        try {
+          await navigator.clipboard.writeText(shareData.url);
+          window.alert("Enlace copiado al portapapeles.");
+        } catch (error) {
+          console.warn("No se pudo copiar el enlace del servicio:", error);
+          window.prompt("Copia el enlace del servicio:", shareData.url);
+        }
+      });
+    } catch (error) {
+      console.warn("No se pudo cargar el servicio:", error);
+      mostrarServicioNoEncontrado();
+    }
+  }
+
+  // ========================================================================
   // CHAT
   // ========================================================================
   const chatHistory = [];
@@ -476,5 +700,6 @@ function getSocialIcon(icono) {
     cargarClientes();
     cargarResenas();
     cargarRedesSociales();
+    if (document.querySelector("#servicio-detalle")) await cargarServicioDetalle();
   })();
 })();

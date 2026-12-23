@@ -1738,7 +1738,7 @@ if (leadStatusFilter) {
 // CONFIGURACIÓN DE MARCA
 // ==========================================================
 const configurationFields = [
-  ["nombre", "#cfg-nombre"],
+  ["empresa_nombre", "#cfg-nombre"],
   ["eslogan", "#cfg-eslogan"],
   ["actividad", "#cfg-actividad"],
   ["telefono_fijo", "#cfg-telefono-fijo"],
@@ -1753,13 +1753,15 @@ const configurationFields = [
   ["color_acento", "#cfg-color-acento"],
   ["color_fondo", "#cfg-color-fondo"],
   ["border_radius", "#cfg-border-radius"],
+  ["font_family", "#cfg-font-family"],
+  ["font_display", "#cfg-font-display"],
   ["logo_url", "#cfg-logo-url"],
   ["logo_footer_url", "#cfg-logo-footer-url"],
   ["favicon_url", "#cfg-favicon-url"],
   ["navbar_brand_text", "#cfg-navbar-brand-text"],
   ["hero_fondo_modo", "#cfg-hero-modo"],
   ["hero_video_url", "#cfg-hero-video-url"],
-  ["hero_poster_url", "#cfg-hero-poster-url"],
+  ["hero_video_poster_url", "#cfg-hero-poster-url"],
   ["hero_carrusel_urls", "#cfg-hero-carrusel-urls"],
   ["hero_imagen_url", "#cfg-hero-imagen-url"],
   ["hero_eyebrow", "#cfg-hero-eyebrow"],
@@ -1774,6 +1776,15 @@ const configurationFields = [
   ["nosotros_titulo", "#cfg-nosotros-titulo"],
   ["nosotros_texto", "#cfg-nosotros-texto"],
   ["nosotros_foto_url", "#cfg-nosotros-foto-url"],
+  ["why_title_1", "#cfg-why-title-1"],
+  ["why_text_1", "#cfg-why-text-1"],
+  ["why_icon_1", "#cfg-why-icon-1"],
+  ["why_title_2", "#cfg-why-title-2"],
+  ["why_text_2", "#cfg-why-text-2"],
+  ["why_icon_2", "#cfg-why-icon-2"],
+  ["why_title_3", "#cfg-why-title-3"],
+  ["why_text_3", "#cfg-why-text-3"],
+  ["why_icon_3", "#cfg-why-icon-3"],
 ];
 
 const configurationColorVariables = {
@@ -2122,6 +2133,11 @@ const cargarConfiguracion = async () => {
         } else if (column === "hero_carrusel_urls") {
           heroCarouselUrls = parseHeroCarouselUrls(value);
           field.value = JSON.stringify(heroCarouselUrls);
+        } else if (column === "font_family" || column === "font_display") {
+          const availableFonts = Array.from(field.options, (option) => option.value);
+          if (value != null && availableFonts.includes(String(value))) {
+            field.value = String(value);
+          }
         } else {
           field.value = value == null ? "" : String(value);
         }

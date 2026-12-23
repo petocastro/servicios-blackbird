@@ -147,6 +147,8 @@
             aria-selected="false" aria-controls="config-panel-hero">Hero / Portada</button>
           <button type="button" class="config-tab" data-tab="nosotros" role="tab"
             aria-selected="false" aria-controls="config-panel-nosotros">Nosotros</button>
+          <button type="button" id="config-tab-porque" class="config-tab" data-tab="porque" role="tab"
+            aria-selected="false" aria-controls="config-panel-porque">Por qué elegirnos</button>
           <button type="button" id="config-tab-faq" class="config-tab" data-tab="faq" role="tab"
             aria-selected="false" aria-controls="config-panel-faq">FAQ</button>
           <button type="button" id="config-tab-menu" class="config-tab" data-tab="menu" role="tab"
@@ -260,6 +262,26 @@
               <label for="cfg-color-fondo">Color fondo</label>
               <input type="color" id="cfg-color-fondo">
               <small id="cfg-color-fondo-hex" class="config-color-hex" aria-live="polite">#F7F8F6</small>
+              <div class="config-field">
+                <label for="cfg-font-family">Tipografía del cuerpo (texto general)</label>
+                <select id="cfg-font-family">
+                  <option value="Inter">Inter (moderna, corporativa)</option>
+                  <option value="Poppins">Poppins (geométrica, amigable)</option>
+                  <option value="Montserrat">Montserrat (elegante)</option>
+                  <option value="Lora">Lora (serif clásica)</option>
+                  <option value="Merriweather">Merriweather (serif legible)</option>
+                </select>
+              </div>
+              <div class="config-field">
+                <label for="cfg-font-display">Tipografía de títulos (display)</label>
+                <select id="cfg-font-display">
+                  <option value="Montserrat">Montserrat (elegante)</option>
+                  <option value="Poppins">Poppins (geométrica)</option>
+                  <option value="Playfair Display">Playfair Display (serif de lujo)</option>
+                  <option value="Inter">Inter (moderna)</option>
+                  <option value="Lora">Lora (serif clásica)</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -330,6 +352,88 @@
                 </div>
                 <input type="hidden" id="cfg-nosotros-foto-url" value="">
               </div>
+            </div>
+          </div>
+
+          <div id="config-panel-porque" class="config-tab-panel" data-tab="porque"
+            role="tabpanel" aria-labelledby="config-tab-porque" hidden>
+            <h3>Por qué elegirnos</h3>
+            <div class="config-grid">
+              <div class="config-field">
+                <label for="cfg-why-title-1">Título 1</label>
+                <input type="text" id="cfg-why-title-1" placeholder="Personal certificado">
+              </div>
+              <div class="config-field">
+                <label for="cfg-why-icon-1">Icono 1</label>
+                <select id="cfg-why-icon-1">
+                  <option value="user-check">Usuario con check</option>
+                  <option value="shield">Escudo</option>
+                  <option value="clock">Reloj</option>
+                  <option value="camera">Cámara</option>
+                  <option value="eye">Ojo</option>
+                  <option value="lock">Candado</option>
+                  <option value="users">Grupo de personas</option>
+                  <option value="map-pin">Ubicación</option>
+                  <option value="phone">Teléfono</option>
+                  <option value="check">Check</option>
+                </select>
+              </div>
+            </div>
+            <div class="config-field">
+              <label for="cfg-why-text-1">Texto 1</label>
+              <textarea id="cfg-why-text-1" rows="2"></textarea>
+            </div>
+
+            <div class="config-grid">
+              <div class="config-field">
+                <label for="cfg-why-title-2">Título 2</label>
+                <input type="text" id="cfg-why-title-2">
+              </div>
+              <div class="config-field">
+                <label for="cfg-why-icon-2">Icono 2</label>
+                <select id="cfg-why-icon-2">
+                  <option value="user-check">Usuario con check</option>
+                  <option value="shield">Escudo</option>
+                  <option value="clock">Reloj</option>
+                  <option value="camera">Cámara</option>
+                  <option value="eye">Ojo</option>
+                  <option value="lock">Candado</option>
+                  <option value="users">Grupo de personas</option>
+                  <option value="map-pin">Ubicación</option>
+                  <option value="phone">Teléfono</option>
+                  <option value="check">Check</option>
+                </select>
+              </div>
+            </div>
+            <div class="config-field">
+              <label for="cfg-why-text-2">Texto 2</label>
+              <textarea id="cfg-why-text-2" rows="2"></textarea>
+            </div>
+
+            <div class="config-grid">
+              <div class="config-field">
+                <label for="cfg-why-title-3">Título 3</label>
+                <input type="text" id="cfg-why-title-3">
+              </div>
+              <div class="config-field">
+                <label for="cfg-why-icon-3">Icono 3</label>
+                <select id="cfg-why-icon-3">
+                  <option value="user-check">Usuario con check</option>
+                  <option value="shield">Escudo</option>
+                  <option value="clock">Reloj</option>
+                  <option value="camera">Cámara</option>
+                  <option value="eye">Ojo</option>
+                  <option value="lock">Candado</option>
+                  <option value="users">Grupo de personas</option>
+                  <option value="map-pin">Ubicación</option>
+                  <option value="phone">Teléfono</option>
+                  <option value="check">Check</option>
+                </select>
+              </div>
+            </div>
+            <div class="config-field">
+              <label for="cfg-why-text-3">Texto 3</label>
+              <textarea id="cfg-why-text-3" rows="2"></textarea>
             </div>
           </div>
 
